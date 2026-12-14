@@ -26,7 +26,7 @@ export default function About({
   const hasEducation = education && education.length > 0;
 
   return (
-    <section id="about" className="py-12 sm:py-16 border-b border-border-custom bryl-entrance stagger-4">
+    <section id="about" className="pt-12 sm:pt-16 pb-5 sm:pb-6 bryl-entrance stagger-4">
       <div className="max-w-[56rem] mx-auto px-4 sm:px-6">
 
         {/* Section Header */}
