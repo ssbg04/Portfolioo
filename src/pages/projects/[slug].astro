@@ -163,7 +163,6 @@ const nextProject =
 							<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 								{project.gallery.map((imgUrl, i) => (
 									<div 
-										key={i} 
 										class="relative aspect-[16/10] rounded-xl overflow-hidden border border-border-custom bg-muted-custom/20 group"
 									>
 										<img 
@@ -228,7 +227,6 @@ const nextProject =
 						<div class="flex flex-wrap gap-1.5">
 							{project.technologies.map((t) => (
 								<span
-									key={t}
 									class="px-2.5 py-1 rounded-md bg-muted-custom/30 border border-border-custom text-[11px] font-mono text-foreground-custom"
 								>
 									{t}
