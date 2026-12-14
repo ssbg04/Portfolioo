@@ -24,7 +24,7 @@ const [settings, experience, education, skills, socialLinks] = await Promise.all
 	<Navbar fullName={settings.fullName} currentPath={Astro.url.pathname} />
 
 	<main class="flex-1 pb-16 pt-4 sm:pt-6">
-		<AboutDetails settings={settings} experience={experience} education={education} sectionTag="01 — Biography" isPage={true} />
+		<AboutDetails settings={settings} experience={experience} education={education} isPage={true} />
 		<section class="py-8 sm:py-10 border-b border-border-custom">
 			<div class="max-w-[56rem] mx-auto px-4 sm:px-6">
 				<GithubContributions username="ssbg04" client:visible />

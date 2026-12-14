@@ -160,7 +160,7 @@ export default function GithubContributions({ username = 'ssbg04', className = '
             </span>
           </div>
           <span className="text-[10px] font-mono text-subtle-custom">
-            52-week activity // @{username}
+            @{username} · 52w
           </span>
         </div>
       </div>
@@ -215,7 +215,7 @@ export default function GithubContributions({ username = 'ssbg04', className = '
                 cx={hoveredWeek.x}
                 cy={hoveredWeek.y}
                 r="3.5"
-                fill="var(--background-color, #ffffff)"
+                fill="var(--card-bg)"
                 stroke="currentColor"
                 strokeWidth="1.5"
               />
@@ -227,7 +227,7 @@ export default function GithubContributions({ username = 'ssbg04', className = '
         {hoveredWeek && (
           <div
             className="absolute -top-6 pointer-events-none transform -translate-x-1/2 px-2 py-0.5 rounded bg-foreground-custom text-background-custom text-[10px] font-mono whitespace-nowrap shadow-xs z-20"
-            style={{ left: `${(hoveredWeek.x / 320) * 100}%` }}
+            style={{ left: `${Math.min(88, Math.max(12, (hoveredWeek.x / 320) * 100))}%` }}
           >
             {hoveredWeek.count} commits
           </div>
@@ -236,10 +236,9 @@ export default function GithubContributions({ username = 'ssbg04', className = '
 
       {/* ─── Right Section: Streak & External Direct Link ─── */}
       <div className="flex items-center gap-3 sm:gap-4 shrink-0 text-xs font-mono self-end md:self-auto">
-        <div className="flex items-center gap-1.5 text-muted-foreground-custom text-[11px]">
-          <span className="w-1.5 h-1.5 rounded-full bg-foreground-custom animate-pulse opacity-70" />
-          <span>{data.maxStreak}d streak</span>
-        </div>
+        <span className="text-muted-foreground-custom text-[11px]">
+          {data.maxStreak}d streak
+        </span>
 
         <a
           href={`https://github.com/${username}`}
