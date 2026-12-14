@@ -171,6 +171,14 @@ const isActive = (href: string) => {
   </div>
 </aside>
 
+{/* Desktop Soft Top-Edge Fade Veil */}
+<div
+  transition:persist="main-navbar-desktop-fade"
+  class="hidden lg:block fixed top-0 right-0 left-[var(--sidebar-width)] h-8 z-30 pointer-events-none"
+  style="background: linear-gradient(to bottom, var(--bg-color) 0%, color-mix(in srgb, var(--bg-color) 65%, transparent) 45%, transparent 100%);"
+  aria-hidden="true"
+/>
+
 {/* ══════════════════════════════════════════════════════ */}
 {/* MOBILE — Sticky Top Header (< 1024px)                  */}
 {/* ══════════════════════════════════════════════════════ */}
@@ -196,18 +204,18 @@ const isActive = (href: string) => {
       {fullName}
     </a>
 
-    <div class="flex items-center gap-2 shrink-0">
+    <div class="flex items-center gap-1.5 shrink-0">
       <button
         type="button"
         data-theme-cycle
         aria-label="Switch theme"
-        class="w-8 h-8 rounded-md border border-border-custom bg-background-custom/80 backdrop-blur-sm text-foreground-custom flex items-center justify-center active:opacity-70 cursor-pointer"
+        class="w-9 h-9 rounded-lg text-muted-foreground-custom hover:text-foreground-custom flex items-center justify-center active:opacity-60 transition-colors cursor-pointer"
       >
-        <svg class="w-3.5 h-3.5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+        <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="4" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2m10-10h-2M4 12H2m15.364-7.364-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0-1.414-1.414M7.05 7.05 5.636 5.636" />
         </svg>
-        <svg class="w-3.5 h-3.5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+        <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
         </svg>
       </button>
@@ -215,12 +223,12 @@ const isActive = (href: string) => {
       <button
         id="mobile-menu-toggle"
         type="button"
-        class="h-8 flex items-center gap-1.5 px-2.5 rounded-md border border-border-custom bg-background-custom/80 backdrop-blur-sm text-[11px] font-mono uppercase tracking-wider text-foreground-custom active:opacity-70 cursor-pointer"
+        class="h-9 flex items-center gap-1.5 px-2 rounded-lg text-[11px] font-mono uppercase tracking-wider text-foreground-custom active:opacity-60 transition-opacity cursor-pointer"
         aria-label="Open menu"
         aria-expanded="false"
       >
         <span id="mobile-menu-label">Menu</span>
-        <span id="mobile-menu-icon" class="text-xs" aria-hidden="true">☰</span>
+        <span id="mobile-menu-icon" class="text-sm leading-none" aria-hidden="true">☰</span>
       </button>
     </div>
   </div>
