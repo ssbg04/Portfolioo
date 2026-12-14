@@ -7,13 +7,15 @@ interface SkillsProps {
   limit?: number;
   showSeeAll?: boolean;
   seeAllHref?: string;
+  hideBorderBottom?: boolean;
 }
 
 export default function Skills({
   skills,
   limit,
   showSeeAll = false,
-  seeAllHref = '/about#skills'
+  seeAllHref = '/about#skills',
+  hideBorderBottom = false
 }: SkillsProps) {
   if (!skills || skills.length === 0) {
     return null;
@@ -36,7 +38,7 @@ export default function Skills({
   }, [skills]);
 
   return (
-    <section id="skills" className="py-12 sm:py-16 border-b border-border-custom bryl-entrance stagger-3 scroll-mt-14">
+    <section id="skills" className={`py-12 sm:py-16 ${hideBorderBottom ? '' : 'border-b border-border-custom'} bryl-entrance stagger-3 scroll-mt-14`}>
       <div className="max-w-[56rem] mx-auto px-4 sm:px-6">
 
         {/* Section Header */}
