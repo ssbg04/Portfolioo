@@ -177,10 +177,18 @@ const isActive = (href: string) => {
 <header
   id="mobile-top-header"
   transition:persist="main-navbar-mobile"
-  class="lg:hidden fixed top-0 inset-x-0 z-50 bg-transparent border-b border-transparent transition-[background-color,border-color] duration-200"
+  class="lg:hidden fixed top-0 inset-x-0 z-50"
   style="height: var(--nav-height);"
 >
-  <div class="px-5 h-full flex items-center justify-between gap-3">
+  {/* Soft vertical fade veil so scrolling content melts smoothly underneath (no hard border) */}
+  <div
+    id="mobile-header-fade"
+    class="pointer-events-none absolute inset-x-0 top-0 h-[calc(var(--nav-height)+24px)] transition-colors duration-200"
+    style="background: linear-gradient(to bottom, var(--bg-color) 0%, color-mix(in srgb, var(--bg-color) 88%, transparent) 55%, transparent 100%);"
+    aria-hidden="true"
+  />
+
+  <div class="relative z-10 px-5 h-full flex items-center justify-between gap-3">
     <a
       href="/"
       class="font-mono text-sm font-medium tracking-tight text-foreground-custom truncate"
@@ -193,7 +201,7 @@ const isActive = (href: string) => {
         type="button"
         data-theme-cycle
         aria-label="Switch theme"
-        class="w-8 h-8 rounded-md border border-border-custom bg-background-custom text-foreground-custom flex items-center justify-center active:opacity-70 cursor-pointer"
+        class="w-8 h-8 rounded-md border border-border-custom bg-background-custom/80 backdrop-blur-sm text-foreground-custom flex items-center justify-center active:opacity-70 cursor-pointer"
       >
         <svg class="w-3.5 h-3.5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="4" />
@@ -207,7 +215,7 @@ const isActive = (href: string) => {
       <button
         id="mobile-menu-toggle"
         type="button"
-        class="h-8 flex items-center gap-1.5 px-2.5 rounded-md border border-border-custom bg-background-custom text-[11px] font-mono uppercase tracking-wider text-foreground-custom active:opacity-70 cursor-pointer"
+        class="h-8 flex items-center gap-1.5 px-2.5 rounded-md border border-border-custom bg-background-custom/80 backdrop-blur-sm text-[11px] font-mono uppercase tracking-wider text-foreground-custom active:opacity-70 cursor-pointer"
         aria-label="Open menu"
         aria-expanded="false"
       >
@@ -217,10 +225,10 @@ const isActive = (href: string) => {
     </div>
   </div>
 
-  {/* 1px Scroll Progress Hairline */}
+  {/* 1.5px Scroll Progress Hairline at top edge */}
   <div
     id="nav-scroll-progress"
-    class="absolute bottom-0 left-0 h-[1.5px] bg-foreground-custom/70 pointer-events-none origin-left"
+    class="absolute top-0 left-0 h-[1.5px] bg-foreground-custom/70 pointer-events-none origin-left z-20"
     style="width: 100%; transform: scaleX(0);"
     aria-hidden="true"
   />
@@ -414,12 +422,7 @@ const isActive = (href: string) => {
     function syncHeaderSurface() {
       var header = document.getElementById('mobile-top-header');
       if (!header) return;
-      var solid = drawerOpen || window.scrollY > 12;
-      header.classList.toggle('bg-transparent', !solid);
-      header.classList.toggle('border-transparent', !solid);
-      header.classList.toggle('bg-background-custom/90', solid);
-      header.classList.toggle('backdrop-blur-md', solid);
-      header.classList.toggle('border-border-custom', solid);
+      header.classList.toggle('bg-background-custom', drawerOpen);
     }
 
     function setDrawer(open, fromPopOrNav) {
