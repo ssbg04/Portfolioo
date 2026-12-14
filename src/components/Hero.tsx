@@ -59,7 +59,7 @@ export default function Hero({
           loading="lazy"
           fetchPriority="auto"
           decoding="async"
-          className="w-full h-full object-cover hidden dark:block transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          className="w-full h-full object-cover hidden dark:block dark:brightness-95 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
         />
       </>
     ) : (
@@ -71,7 +71,7 @@ export default function Hero({
         loading="eager"
         fetchPriority="high"
         decoding="async"
-        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+        className="w-full h-full object-cover dark:brightness-95 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
       />
     );
 
@@ -141,7 +141,7 @@ export default function Hero({
 
               <a
                 href="#contact"
-                className="text-xs font-mono text-muted-foreground-custom hover:text-foreground-custom transition-colors flex items-center gap-1.5 px-1 py-1"
+                className="hidden sm:inline-flex text-xs font-mono text-muted-foreground-custom hover:text-foreground-custom transition-colors items-center gap-1.5 px-1 py-1"
               >
                 <span>Contact</span>
                 <span aria-hidden="true">↗</span>

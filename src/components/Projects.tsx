@@ -90,7 +90,7 @@ export default function Projects({
                       alt={project.title}
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      className="w-full h-full object-cover dark:brightness-[0.92] dark:group-hover:brightness-100 transition-all duration-500 ease-out group-hover:scale-[1.03]"
                     />
                   </a>
                 )}
