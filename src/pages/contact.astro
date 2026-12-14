@@ -18,17 +18,15 @@ const [settings, socialLinks] = await Promise.all([
 >
 	<Navbar fullName={settings.fullName} currentPath={Astro.url.pathname} />
 
-	<main class="flex-1 pt-6 sm:pt-10 pb-16">
+	<main class="flex-1 pt-6 sm:pt-10 pb-12">
 		<div class="max-w-[56rem] mx-auto px-4 sm:px-6 mb-8 pb-5 border-b border-border-custom">
-			<span class="section-marker mb-1 block">06 — Communication</span>
 			<h1 class="font-display text-3xl sm:text-4xl tracking-tight text-foreground-custom">
 				Contact
 			</h1>
 			<p class="text-xs font-mono text-muted-foreground-custom mt-2">
-				Direct engineering inquiries and project discussions
+				Direct engineering inquiries and project collaborations
 			</p>
 			
-			{/* Technical Detail Badges */}
 			<div class="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-border-custom">
 				<span class="text-[10px] font-mono uppercase tracking-widest text-muted-foreground-custom px-2.5 py-1 rounded-full border border-border-custom bg-elevated-custom">
 					Response: 24–48 Hours
@@ -49,7 +47,7 @@ const [settings, socialLinks] = await Promise.all([
 			contactHeading={settings.contactHeading}
 			contactSubtitle={settings.contactSubtitle}
 			email={settings.email}
-			sectionTag="06 — Direct Outreach"
+			hideHeader={true}
 			client:load 
 		/>
 	</main>

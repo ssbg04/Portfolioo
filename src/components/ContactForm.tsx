@@ -1,290 +1,122 @@
 import React, { useState } from 'react';
 import type { SocialLink } from '../lib/data';
+import haptic from '../lib/haptics';
 
 interface ContactFormProps {
   socialLinks?: SocialLink[];
   contactHeading?: string;
   contactSubtitle?: string;
   email?: string;
-  sectionTag?: string;
+  hideHeader?: boolean;
 }
 
 export default function ContactForm({
   socialLinks = [],
   contactHeading = "Let's Talk.",
-  contactSubtitle = "Whether you have a software engineering opportunity, a technical collaboration, or an architecture inquiry, my inbox is open.",
+  contactSubtitle = "Open to software engineering roles, system architecture consulting, and project collaborations.",
   email = "crischarlesgarcia345@gmail.com",
-  sectionTag = "06 — Contact"
+  hideHeader = false
 }: ContactFormProps) {
-  const [formData, setFormData] = useState({ name: '', email: '', message: '', _hp_website: '' });
-  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
-  const [errorMessage, setErrorMessage] = useState('');
-  const [deviceId, setDeviceId] = useState('');
-  const [dailySentCount, setDailySentCount] = useState(0);
-  const [isDailyLimitReached, setIsDailyLimitReached] = useState(false);
-
-  const refreshRateLimitState = () => {
-    if (typeof window === 'undefined') return;
-
-    let storedId = localStorage.getItem('portfolio_device_id');
-    if (!storedId) {
-      storedId = typeof crypto !== 'undefined' && crypto.randomUUID
-        ? crypto.randomUUID()
-        : 'dev_' + Math.random().toString(36).substring(2) + Date.now().toString(36);
-      localStorage.setItem('portfolio_device_id', storedId);
-    }
-    setDeviceId(storedId);
-
-    try {
-      const storedLog = localStorage.getItem('portfolio_contact_log');
-      const timestamps: number[] = storedLog ? JSON.parse(storedLog) : [];
-      const now = Date.now();
-      const valid = timestamps.filter(t => typeof t === 'number' && now - t < 24 * 60 * 60 * 1000);
-      localStorage.setItem('portfolio_contact_log', JSON.stringify(valid));
-      setDailySentCount(valid.length);
-      setIsDailyLimitReached(valid.length >= 5);
-    } catch {
-      setDailySentCount(0);
-      setIsDailyLimitReached(false);
-    }
-  };
-
-  React.useEffect(() => {
-    refreshRateLimitState();
-  }, []);
+  const [copied, setCopied] = useState(false);
 
   const linksToRender = (socialLinks.length > 0
     ? socialLinks.filter(l => l.url && l.url !== '#' && !l.url.includes('/N/A'))
     : [
-        { platform: 'Email', url: `mailto:${email}`, icon: 'mail', order: 1 },
-        { platform: 'GitHub', url: 'https://github.com/ssbg04', icon: 'github', order: 2 },
-        { platform: 'LinkedIn', url: 'https://www.linkedin.com/in/cris-charles-garcia/', icon: 'linkedin', order: 3 },
+        { platform: 'GitHub', url: 'https://github.com/ssbg04', icon: 'github', order: 1 },
+        { platform: 'LinkedIn', url: 'https://www.linkedin.com/in/cris-charles-garcia/', icon: 'linkedin', order: 2 },
       ]
-  ).filter(l => !['facebook', 'tiktok'].includes(l.platform.toLowerCase()));
+  ).filter(l => !['facebook', 'tiktok', 'email', 'mail'].includes(l.platform.toLowerCase()) && !l.url.startsWith('mailto:'));
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (formData._hp_website) return;
-    if (isDailyLimitReached) return;
-
-    setStatus('sending');
-    setErrorMessage('');
-
+  const handleCopyEmail = async () => {
+    haptic.tap();
     try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...formData,
-          deviceId
-        })
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to dispatch message.');
-      }
-
-      setStatus('success');
-      setFormData({ name: '', email: '', message: '', _hp_website: '' });
-
-      // Record timestamp
-      try {
-        const storedLog = localStorage.getItem('portfolio_contact_log');
-        const timestamps: number[] = storedLog ? JSON.parse(storedLog) : [];
-        timestamps.push(Date.now());
-        localStorage.setItem('portfolio_contact_log', JSON.stringify(timestamps));
-        refreshRateLimitState();
-      } catch (e) {
-        console.error('Failed to update contact log:', e);
-      }
-    } catch (err: any) {
-      setStatus('error');
-      setErrorMessage(err.message || 'An error occurred. Please try again.');
+      await navigator.clipboard.writeText(email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // Fallback: open mailto if clipboard blocked
+      window.location.href = `mailto:${email}`;
     }
   };
 
   return (
-    <section id="contact" className="py-12 sm:py-16 border-b border-border-custom bryl-entrance">
+    <section id="contact" className={`${hideHeader ? 'pb-12 sm:pb-16' : 'py-12 sm:py-16'} bryl-entrance`}>
       <div className="max-w-[56rem] mx-auto px-4 sm:px-6">
 
-        {/* Section Header */}
-        <div className="pb-4 mb-6 sm:mb-8 border-b border-border-custom">
-          <span className="section-marker mb-1 block">
-            {sectionTag}
-          </span>
-          <h2 className="font-display text-2xl sm:text-3xl tracking-tight text-foreground-custom">
-            Direct Outreach
-          </h2>
-        </div>
+        {!hideHeader && (
+          <div className="pb-4 mb-6 sm:mb-8 border-b border-border-custom">
+            <h2 className="font-display text-2xl sm:text-3xl tracking-tight text-foreground-custom">
+              Contact
+            </h2>
+          </div>
+        )}
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-          
-          {/* Left Column: Context & Direct Channels */}
-          <div className="md:col-span-5 flex flex-col justify-between h-full">
-            <div>
-              <h3 className="font-display text-xl sm:text-2xl text-foreground-custom mb-3">
-                {contactHeading}
-              </h3>
-              <p className="text-muted-foreground-custom text-[14px] leading-relaxed mb-6 font-normal">
-                {contactSubtitle}
-              </p>
+        <div className="bryl-card p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-center">
+          {/* Left: Pitch */}
+          <div className="md:col-span-6">
+            <h3 className="font-display text-xl sm:text-2xl text-foreground-custom mb-2.5">
+              {contactHeading}
+            </h3>
+            <p className="text-muted-foreground-custom text-[14px] leading-relaxed font-normal">
+              {contactSubtitle}
+            </p>
+          </div>
 
-              <div className="flex flex-col gap-2 pt-2 border-t border-border-custom">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-subtle-custom mb-1">
-                  Direct Channels:
-                </span>
-                <div className="flex flex-col gap-2">
+          {/* Right: Direct Email Copy + Open Mail + Channels */}
+          <div className="md:col-span-6 flex flex-col gap-3.5">
+            <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-border-custom bg-elevated-custom/70">
+              <a
+                href={`mailto:${email}`}
+                className="text-xs sm:text-[13px] font-mono text-foreground-custom hover:underline truncate"
+              >
+                {email}
+              </a>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                aria-label="Copy email address"
+                className="shrink-0 px-2.5 py-1 rounded-md border border-border-custom bg-card-custom hover:border-border-strong text-[11px] font-mono text-foreground-custom transition-colors cursor-pointer active:scale-95"
+              >
+                {copied ? 'Copied ✓' : 'Copy'}
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={`mailto:${email}?subject=${encodeURIComponent('Inquiry via Portfolio')}`}
+                className="bryl-btn-primary text-xs"
+              >
+                <span>Open Email</span>
+                <span className="text-[10px]" aria-hidden="true">↗</span>
+              </a>
+
+              <div className="flex items-center gap-3.5 sm:gap-4 flex-wrap text-xs font-mono pl-1">
+                {linksToRender.map((link) => (
                   <a
-                    href={`mailto:${email}`}
-                    className="text-xs font-mono text-foreground-custom hover:underline transition-all inline-flex items-center gap-1.5"
+                    key={link.platform}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-muted-foreground-custom hover:text-foreground-custom transition-colors inline-flex items-center gap-1"
                   >
-                    <span>{email}</span>
-                    <span className="text-[10px] opacity-60">↗</span>
+                    <span>{link.platform}</span>
+                    <span className="text-[10px] opacity-60" aria-hidden="true">↗</span>
                   </a>
-                  {linksToRender.map((link) => (
-                    <a
-                      key={link.platform}
-                      href={link.url}
-                      target={link.url.startsWith('http') ? '_blank' : undefined}
-                      rel={link.url.startsWith('http') ? 'noopener noreferrer' : undefined}
-                      className="text-xs font-mono text-muted-foreground-custom hover:text-foreground-custom transition-colors inline-flex items-center gap-1.5"
-                    >
-                      <span>{link.platform}</span>
-                      <span className="text-[10px] opacity-60">↗</span>
-                    </a>
-                  ))}
-                </div>
+                ))}
+                <a
+                  href="https://card.crischarles.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground-custom hover:text-foreground-custom transition-colors inline-flex items-center gap-1"
+                >
+                  <span>Card</span>
+                  <span className="text-[10px] opacity-60" aria-hidden="true">↗</span>
+                </a>
               </div>
             </div>
-
-            <div className="mt-8 pt-4 border-t border-border-custom">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-subtle-custom block">
-                Laguna, Philippines · UTC+8
-              </span>
-            </div>
           </div>
-
-          {/* Right Column: Form (bryl-minimal input styling) */}
-          <div className="md:col-span-7">
-            <div className="bryl-card p-6 sm:p-7">
-              {status === 'success' ? (
-                <div className="text-center py-10 flex flex-col items-center justify-center">
-                  <span className="chip-inverted text-[10px] mb-4">
-                    Message Dispatched
-                  </span>
-                  <h4 className="font-display text-xl text-foreground-custom mb-2">
-                    Received.
-                  </h4>
-                  <p className="text-xs text-muted-foreground-custom max-w-xs mb-6 font-mono">
-                    Thanks for reaching out. I will respond to your note within 24 to 48 hours.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setStatus('idle')}
-                    className="bryl-btn-secondary text-xs cursor-pointer"
-                  >
-                    Send Another
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-                  {/* Honeypot */}
-                  <div className="opacity-0 absolute -z-50 pointer-events-none w-0 h-0 overflow-hidden" aria-hidden="true" tabIndex={-1}>
-                    <input
-                      type="text"
-                      name="_hp_website"
-                      id="_hp_website"
-                      tabIndex={-1}
-                      autoComplete="off"
-                      value={formData._hp_website}
-                      onChange={handleChange}
-                    />
-                  </div>
-
-                  {(status === 'error' || isDailyLimitReached) && (
-                    <div className="p-3 rounded-md bg-elevated-custom border border-border-strong text-foreground-custom text-xs font-mono">
-                      {errorMessage || 'Notice: Daily message limit reached for this session.'}
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="flex flex-col gap-1.5">
-                      <label htmlFor="name" className="micro-label">
-                        Name
-                      </label>
-                      <input
-                        type="text"
-                        name="name"
-                        id="name"
-                        required
-                        placeholder="Your full name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        disabled={status === 'sending'}
-                        className="bryl-input"
-                      />
-                    </div>
-
-                    <div className="flex flex-col gap-1.5">
-                      <label htmlFor="email" className="micro-label">
-                        Email
-                      </label>
-                      <input
-                        type="email"
-                        name="email"
-                        id="email"
-                        required
-                        placeholder="you@example.com"
-                        value={formData.email}
-                        onChange={handleChange}
-                        disabled={status === 'sending'}
-                        className="bryl-input"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor="message" className="micro-label">
-                      Message
-                    </label>
-                    <textarea
-                      name="message"
-                      id="message"
-                      rows={4}
-                      required
-                      placeholder="Write your message here..."
-                      value={formData.message}
-                      onChange={handleChange}
-                      disabled={status === 'sending'}
-                      className="bryl-input resize-y min-h-[100px]"
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between pt-2">
-                    <span className="text-[10px] font-mono text-subtle-custom">
-                      {isDailyLimitReached ? 'Daily limit reached' : `${5 - dailySentCount} of 5 messages remaining today`}
-                    </span>
-
-                    <button
-                      type="submit"
-                      disabled={status === 'sending' || isDailyLimitReached}
-                      className="bryl-btn-primary cursor-pointer disabled:opacity-50"
-                    >
-                      <span>{status === 'sending' ? 'Dispatching...' : 'Send Message'}</span>
-                      <span aria-hidden="true">↗</span>
-                    </button>
-                  </div>
-                </form>
-              )}
-            </div>
-          </div>
-
         </div>
+
       </div>
     </section>
   );
