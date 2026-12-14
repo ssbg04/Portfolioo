@@ -214,12 +214,11 @@ export default function PhotoGallery({ items }: PhotoGalleryProps) {
       <div className="flex flex-col gap-4 mb-8 pb-5 border-b border-border-custom">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="section-marker">
-              <span className="section-marker-num">07 —</span>
-              <h1 className="section-marker-title text-xl sm:text-2xl font-mono font-bold">Gallery</h1>
-            </div>
-            <p className="text-xs font-mono text-muted-foreground-custom mt-1">
-              visual records // project milestones // symposium archive
+            <h1 className="font-display text-3xl sm:text-4xl tracking-tight text-foreground-custom">
+              Gallery
+            </h1>
+            <p className="text-xs font-mono text-muted-foreground-custom mt-2">
+              Project milestones, symposiums, and visual archive
             </p>
           </div>
 

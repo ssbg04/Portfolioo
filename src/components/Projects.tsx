@@ -26,16 +26,16 @@ export default function Projects({
   const filteredProjects = limit ? rawFilteredProjects.slice(0, limit) : rawFilteredProjects;
 
   return (
-    <section id="projects" className={`${showArchiveLink ? 'py-12 sm:py-16' : 'pt-2 pb-12 sm:pb-16'} border-b border-border-custom bryl-entrance stagger-2`}>
+    <section id="projects" className={`${showArchiveLink ? 'py-12 sm:py-16 border-b border-border-custom' : 'pt-0 pb-12 sm:pb-16'} bryl-entrance stagger-2`}>
       <div className="max-w-[56rem] mx-auto px-4 sm:px-6">
 
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 mb-6 sm:mb-8 border-b border-border-custom">
-          <div>
+        {/* Section Header (Title on homepage, clean filter bar on /projects archive) */}
+        <div className={`flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 mb-6 sm:mb-8 ${showArchiveLink ? 'border-b border-border-custom' : ''}`}>
+          {showArchiveLink && (
             <h2 className="font-display text-2xl sm:text-3xl tracking-tight text-foreground-custom">
               Featured Work
             </h2>
-          </div>
+          )}
 
           {/* Filter Pills (Shown on full archive, hidden on compact homepage preview) */}
           {!limit && (
