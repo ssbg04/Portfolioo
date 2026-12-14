@@ -30,7 +30,7 @@ const [settings, allProjects, socialLinks] = await Promise.all([
 			</p>
 		</div>
 
-		<ProjectsList initialProjects={allProjects} showArchiveLink={false} sectionTag="02 — All Work" client:load />
+		<ProjectsList initialProjects={allProjects} showArchiveLink={false} client:load />
 	</main>
 
 	<Footer fullName={settings.fullName} socialLinks={socialLinks} />

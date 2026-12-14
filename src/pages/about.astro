@@ -30,7 +30,7 @@ const [settings, experience, education, skills, socialLinks] = await Promise.all
 				<GithubContributions username="ssbg04" client:visible />
 			</div>
 		</section>
-		<SkillsList skills={skills} sectionTag="02 — Capabilities" />
+		<SkillsList skills={skills} />
 	</main>
 
 	<Footer fullName={settings.fullName} socialLinks={socialLinks} />
