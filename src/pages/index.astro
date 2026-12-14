@@ -6,6 +6,7 @@ import Projects from '../components/Projects';
 import Skills from '../components/Skills';
 import Certifications from '../components/Certifications';
 import About from '../components/About';
+import GithubContributions from '../components/GithubContributions';
 import Testimonials from '../components/Testimonials';
 import ContactForm from '../components/ContactForm';
 import Footer from '../components/Footer';
@@ -21,15 +22,26 @@ import {
 	getSocialLinks
 } from '../lib/data';
 
-// Server-side fetch from Sanity (with resilient fallbacks)
-const settings = await getSiteSettings();
-const featuredProjects = await getProjects(true);
-const skills = await getSkills();
-const certifications = await getCertifications(true);
-const experience = await getExperience();
-const education = await getEducation();
-const testimonials = await getTestimonials();
-const socialLinks = await getSocialLinks();
+// Server-side parallel fetch from Sanity (with resilient fallbacks)
+const [
+	settings,
+	featuredProjects,
+	skills,
+	certifications,
+	experience,
+	education,
+	testimonials,
+	socialLinks
+] = await Promise.all([
+	getSiteSettings(),
+	getProjects(true),
+	getSkills(),
+	getCertifications(true),
+	getExperience(),
+	getEducation(),
+	getTestimonials(),
+	getSocialLinks()
+]);
 ---
 
 <Layout 
@@ -39,7 +51,7 @@ const socialLinks = await getSocialLinks();
 	preloadImage={settings.heroImage}
 >
 	<!-- Navigation bar -->
-	<Navbar fullName={settings.fullName} logoImage={settings.logoImage} currentPath={Astro.url.pathname} client:load transition:persist="main-navbar" />
+	<Navbar fullName={settings.fullName} currentPath={Astro.url.pathname} client:load transition:persist="main-navbar" />
 
 	<!-- Main sections -->
 	<main class="flex-1">
@@ -59,10 +71,16 @@ const socialLinks = await getSocialLinks();
 		<Projects initialProjects={featuredProjects} limit={3} client:visible />
 
 		<!-- 03. Evidence-Backed Technical Skills -->
-		<Skills skills={skills} client:visible />
+		<Skills skills={skills} />
 
-		<!-- 04. Experience & Education -->
-		<About settings={settings} experience={experience} education={education} isCompact={false} client:visible />
+		<!-- 04. Experience & Education (Static SSR) -->
+		<About settings={settings} experience={experience} education={education} isCompact={false} />
+
+		<section class="py-8 sm:py-10 border-b border-border-custom">
+			<div class="max-w-[56rem] mx-auto px-4 sm:px-6">
+				<GithubContributions username="ssbg04" client:visible />
+			</div>
+		</section>
 		
 		<!-- 05. Verified Certifications -->
 		<Certifications certifications={certifications} client:visible />
@@ -82,5 +100,5 @@ const socialLinks = await getSocialLinks();
 		/>
 	</main>
 
-	<Footer fullName={settings.fullName} socialLinks={socialLinks} client:visible />
+	<Footer fullName={settings.fullName} socialLinks={socialLinks} />
 </Layout>

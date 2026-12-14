@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import type { Testimonial } from '../lib/data';
 import ScrollReveal from './ScrollReveal';
-import SectionBackground from './SectionBackground';
 
 interface TestimonialsProps {
   testimonials: Testimonial[];

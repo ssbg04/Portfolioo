@@ -1,14 +1,11 @@
 import React from 'react';
 import type { Education, Experience, SiteSettings } from '../lib/data';
-import GithubContributions from './GithubContributions';
-import LocalTimeWeather from './LocalTimeWeather';
 
 interface AboutProps {
   settings: SiteSettings;
   experience: Experience[];
   education?: Education[];
   sectionTag?: string;
-  githubUsername?: string;
   isPage?: boolean;
   isCompact?: boolean;
 }
@@ -18,7 +15,6 @@ export default function About({
   experience,
   education = [],
   sectionTag = '04 — background',
-  githubUsername = 'ssbg04',
   isPage = false,
   isCompact = false
 }: AboutProps) {
@@ -107,8 +103,12 @@ export default function About({
                       {settings.location}
                     </span>
                   </div>
-
-                  <LocalTimeWeather latitude={14.130792771445167} longitude={121.43629230199042} />
+                  <div className="flex justify-between items-center py-1">
+                    <span className="font-mono text-muted-foreground-custom">Timezone</span>
+                    <span className="font-mono text-foreground-custom text-xs font-medium">
+                      Asia/Manila (UTC+8)
+                    </span>
+                  </div>
                 </div>
               </div>
 
@@ -236,13 +236,6 @@ export default function About({
                   </div>
                 )}
               </div>
-            </div>
-          )}
-
-          {/* GitHub Contributions Graph */}
-          {githubUsername && (
-            <div className="md:col-span-12">
-              <GithubContributions username={githubUsername} />
             </div>
           )}
 

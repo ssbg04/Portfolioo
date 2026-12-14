@@ -2,15 +2,18 @@
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar';
 import AboutDetails from '../components/About';
+import GithubContributions from '../components/GithubContributions';
 import SkillsList from '../components/Skills';
 import Footer from '../components/Footer';
 import { getSiteSettings, getExperience, getEducation, getSkills, getSocialLinks } from '../lib/data';
 
-const settings = await getSiteSettings();
-const experience = await getExperience();
-const education = await getEducation();
-const skills = await getSkills();
-const socialLinks = await getSocialLinks();
+const [settings, experience, education, skills, socialLinks] = await Promise.all([
+	getSiteSettings(),
+	getExperience(),
+	getEducation(),
+	getSkills(),
+	getSocialLinks(),
+]);
 ---
 
 <Layout 
@@ -18,12 +21,17 @@ const socialLinks = await getSocialLinks();
 	description="Learn more about Cris Charles Garcia's professional history, technical expertise, education, and developer biography."
 	image={settings.heroImage || settings.logoImage || '/logo.png'}
 >
-	<Navbar fullName={settings.fullName} logoImage={settings.logoImage} currentPath={Astro.url.pathname} client:load transition:persist="main-navbar" />
+	<Navbar fullName={settings.fullName} currentPath={Astro.url.pathname} client:load transition:persist="main-navbar" />
 
 	<main class="flex-1 pb-16 pt-4 sm:pt-6">
-		<AboutDetails settings={settings} experience={experience} education={education} sectionTag="01 — Biography" isPage={true} client:load />
-		<SkillsList skills={skills} sectionTag="02 — Capabilities" client:visible />
+		<AboutDetails settings={settings} experience={experience} education={education} sectionTag="01 — Biography" isPage={true} />
+		<section class="py-8 sm:py-10 border-b border-border-custom">
+			<div class="max-w-[56rem] mx-auto px-4 sm:px-6">
+				<GithubContributions username="ssbg04" client:visible />
+			</div>
+		</section>
+		<SkillsList skills={skills} sectionTag="02 — Capabilities" />
 	</main>
 
-	<Footer fullName={settings.fullName} socialLinks={socialLinks} client:load />
+	<Footer fullName={settings.fullName} socialLinks={socialLinks} />
 </Layout>

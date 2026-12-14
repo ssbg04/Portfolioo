@@ -57,6 +57,19 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return context.redirect('/card', 301);
   }
 
-  return next();
+  const response = await next();
+
+  // Edge-cache SSR HTML pages (skip API, maintenance, non-GET, redirects, or existing cache headers)
+  if (
+    context.request.method === 'GET' &&
+    response.status === 200 &&
+    !pathname.startsWith('/chat') &&
+    !response.headers.has('Cache-Control') &&
+    (response.headers.get('content-type') || '').includes('text/html')
+  ) {
+    response.headers.set('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600');
+  }
+
+  return response;
 });
 

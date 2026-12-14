@@ -5,9 +5,11 @@ import Certifications from '../components/Certifications';
 import Footer from '../components/Footer';
 import { getSiteSettings, getCertifications, getSocialLinks } from '../lib/data';
 
-const settings = await getSiteSettings();
-const certifications = await getCertifications();
-const socialLinks = await getSocialLinks();
+const [settings, certifications, socialLinks] = await Promise.all([
+  getSiteSettings(),
+  getCertifications(),
+  getSocialLinks(),
+]);
 ---
 
 <Layout
@@ -15,11 +17,11 @@ const socialLinks = await getSocialLinks();
   description="Verified credentials and certifications earned by Cris Charles Garcia from Cisco and other industry-recognized programs."
   image={settings.heroImage || settings.logoImage || '/logo.png'}
 >
-  <Navbar fullName={settings.fullName} logoImage={settings.logoImage} currentPath={Astro.url.pathname} client:load transition:persist="main-navbar" />
+  <Navbar fullName={settings.fullName} currentPath={Astro.url.pathname} client:load transition:persist="main-navbar" />
 
   <main class="flex-1 min-h-screen pt-4 sm:pt-8 pb-16">
     <Certifications certifications={certifications} isPage={true} client:load />
   </main>
 
-  <Footer fullName={settings.fullName} socialLinks={socialLinks} client:load />
+  <Footer fullName={settings.fullName} socialLinks={socialLinks} />
 </Layout>

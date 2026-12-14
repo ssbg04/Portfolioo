@@ -2,7 +2,6 @@
 @import "@fontsource-variable/geist/wght.css";
 @import "@fontsource-variable/geist-mono/wght.css";
 @import "@fontsource-variable/source-serif-4/wght.css";
-@import "@fontsource/dotgothic16/latin.css";
 
 @font-face {
   font-family: 'Geist Pixel';
@@ -466,73 +465,4 @@
 }
 ::-webkit-scrollbar-thumb:hover { 
   background: var(--subtle-fg-color); 
-}
-
-/* ─── Dot-Matrix Sprite Cursor System (Desktop Pointer Only) ─── */
-@media (hover: hover) and (pointer: fine) {
-  *,
-  *::before,
-  *::after {
-    cursor: none !important;
-  }
-
-  input,
-  textarea,
-  [contenteditable="true"] {
-    cursor: text !important;
-  }
-
-  /* Cursor Container */
-  #dot-cursor {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 99999;
-    pointer-events: none;
-    opacity: 0;
-    will-change: transform;
-    transform-origin: 0 0;
-    transition: opacity 0.15s ease;
-  }
-
-  #dot-cursor canvas {
-    position: absolute;
-    top: -2px;
-    left: -2px;
-    transition: opacity 0.12s ease;
-  }
-
-  #dot-cursor .hover {
-    opacity: 0;
-  }
-
-  #dot-cursor.is-hover .hover {
-    opacity: 1;
-  }
-
-  #dot-cursor.is-hover .idle {
-    opacity: 0;
-  }
-
-  #dot-cursor .inner {
-    transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
-    transform-origin: 0 0;
-  }
-
-  #dot-cursor.is-hover .inner {
-    transform: scale(1.2);
-  }
-
-  #dot-cursor.is-down .inner {
-    transform: scale(0.85);
-  }
-}
-
-@media (hover: none), (pointer: coarse) {
-  #dot-cursor {
-    display: none !important;
-  }
-  *, *::before, *::after {
-    cursor: auto !important;
-  }
 }

@@ -2,9 +2,7 @@
 export const prerender = true;
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
-import SpotlightLens from '../components/SpotlightLens';
 import PortfolioAssistantFAB from '../components/PortfolioAssistantFAB';
-import DotMatrixCursor from '../components/DotMatrixCursor';
 import SEO from '../components/SEO.astro';
 
 
@@ -34,6 +32,8 @@ const isRootPage = Astro.url.pathname === '/';
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+		<!-- Preload Critical Display Font -->
+		<link rel="preload" as="font" type="font/woff2" href="/fonts/GeistPixel-Square.woff2" crossorigin />
 		<!-- Preload Critical LCP Image -->
 		{preloadImage && (
 			<link rel="preload" as="image" href={preloadImage} fetchpriority="high" />
@@ -110,64 +110,6 @@ const isRootPage = Astro.url.pathname === '/';
 			})();
 		</script>
 
-		<!-- Performance Tier, Ultra-Fast Design & Lite Mode Detection (Persists across all page transitions) -->
-		<script is:inline>
-			(function() {
-				function applyTier(doc) {
-					var targetDoc = doc || document;
-					var manualLite = localStorage.getItem('liteMode');
-					var tier = 'mid';
-					if (manualLite === 'true') {
-						tier = 'low';
-					} else {
-						var cores = navigator.hardwareConcurrency || 4;
-						if (cores >= 8 && window.devicePixelRatio >= 2) {
-							tier = 'high';
-						} else {
-							tier = 'mid';
-						}
-					}
-					targetDoc.documentElement.dataset.tier = tier;
-					return tier;
-				}
-
-				function applyFontZoom(doc) {
-					var targetDoc = doc || document;
-					var savedZoom = localStorage.getItem('pageZoom');
-					if (savedZoom) {
-						var zoomVal = parseInt(savedZoom, 10);
-						if (!isNaN(zoomVal) && zoomVal >= 80 && zoomVal <= 130) {
-							targetDoc.documentElement.style.fontSize = ((zoomVal / 100) * 15) + 'px';
-						}
-					}
-				}
-
-				function initPreferences(doc) {
-					var targetDoc = doc || document;
-					var tier = applyTier(targetDoc);
-					applyFontZoom(targetDoc);
-					return tier;
-				}
-
-				initPreferences(document);
-
-				document.addEventListener('astro:before-swap', function(e) {
-					if (e.newDocument) {
-						initPreferences(e.newDocument);
-					}
-				});
-
-				document.addEventListener('astro:after-swap', function() {
-					var tier = initPreferences(document);
-					window.dispatchEvent(new CustomEvent('tier-change', { detail: { tier: tier } }));
-				});
-				document.addEventListener('astro:page-load', function() {
-					var tier = initPreferences(document);
-					window.dispatchEvent(new CustomEvent('tier-change', { detail: { tier: tier } }));
-				});
-			})();
-		</script>
-
 		<!-- Ensure root domain does not hold stale Service Worker caches -->
 		<script is:inline>
 			if ('serviceWorker' in navigator) {
@@ -178,50 +120,14 @@ const isRootPage = Astro.url.pathname === '/';
 				}).catch(function() {});
 			}
 		</script>
-
-		<!-- Multi-Language Support Powered by translate.zvo.cn -->
-		<script is:inline src="https://res.zvo.cn/translate/translate.js" onload="window.__initTranslate && window.__initTranslate()"></script>
-		<script is:inline>
-			(function() {
-				window.__initTranslate = function() {
-					if (typeof window.translate === 'undefined') return;
-					// Hide default unstyled floating dropdown
-					window.translate.selectLanguageTag.show = false;
-					// Use client edge translation service (fast, free, no API key required)
-					window.translate.service.use('client.edge');
-					// Base local language is English
-					window.translate.language.setLocal('english');
-					// Dynamically observe DOM changes for client-side rendered / React components
-					window.translate.listener.start();
-					// Execute translation
-					window.translate.execute();
-				};
-
-				if (typeof window.translate !== 'undefined') {
-					window.__initTranslate();
-				}
-
-				// Seamless SPA page transitions with Astro ClientRouter
-				document.addEventListener('astro:page-load', function() {
-					if (typeof window.translate !== 'undefined') {
-						var cur = (window.translate.language && window.translate.language.getCurrent)
-							? window.translate.language.getCurrent()
-							: window.translate.to;
-						if (cur && cur !== 'english') {
-							window.translate.execute();
-						}
-					}
-				});
-			})();
-		</script>
 	</head>
-	<body class="bg-background-custom text-foreground-custom min-h-screen flex flex-col selection:bg-foreground-custom selection:text-background-custom">
+	<body id="top" class="bg-background-custom text-foreground-custom min-h-screen flex flex-col selection:bg-foreground-custom selection:text-background-custom">
 		<!-- bryl-minimal Halftone Texture (Perimeter frame only; center masked away for reading clarity) -->
 		<div class="fixed inset-0 z-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
 			<div class="absolute inset-0 halftone-bg"></div>
 		</div>
 
-		<div id="magnify-content" data-vaul-drawer-wrapper class="w-full max-w-full min-h-screen flex flex-col pt-[var(--nav-height)] lg:pt-0 lg:pl-[var(--sidebar-width)] overflow-x-clip">
+		<div id="page-content" class="w-full max-w-full min-h-screen flex flex-col pt-[var(--nav-height)] lg:pt-0 lg:pl-[var(--sidebar-width)] overflow-x-clip">
 			<slot />
 		</div>
 
@@ -250,8 +156,6 @@ const isRootPage = Astro.url.pathname === '/';
 		</div>
 
 		<PortfolioAssistantFAB client:idle transition:persist="portfolio-assistant" />
-		<SpotlightLens client:media="(hover: hover) and (pointer: fine)" transition:persist="spotlight-lens" />
-		<DotMatrixCursor client:media="(hover: hover) and (pointer: fine)" transition:persist="dm-cursor" />
 
 		<!-- Vanilla Scripts for BackToTop and NetworkStatus -->
 		<script is:inline>
@@ -313,24 +217,6 @@ const isRootPage = Astro.url.pathname === '/';
 					window.addEventListener('offline', function() { showStatus(false); });
 					if (!navigator.onLine) showStatus(false);
 				}
-
-				// 3. Global Visitor Geolocation Telemetry (Option A)
-				try {
-					if (!sessionStorage.getItem('geo_logged')) {
-						var pingGeo = function() {
-							fetch('/api/geo', { priority: 'low' })
-								.then(function() {
-									sessionStorage.setItem('geo_logged', '1');
-								})
-								.catch(function() {});
-						};
-						if ('requestIdleCallback' in window) {
-							requestIdleCallback(pingGeo, { timeout: 3000 });
-						} else {
-							setTimeout(pingGeo, 1500);
-						}
-					}
-				} catch (e) {}
 			})();
 		</script>
 	</body>

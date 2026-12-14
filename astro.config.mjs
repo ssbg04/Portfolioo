@@ -52,9 +52,6 @@ export default defineConfig({
     plugins: [tailwindcss(), basicSsl()],
     server: {
       https: true
-    },
-    build: {
-      cssMinify: 'esbuild'
     }
   }
 });

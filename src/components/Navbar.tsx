@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import haptic from '../lib/haptics';
-import ControlsDropdown from './ControlsDropdown';
+import { switchTheme } from '../lib/theme';
+
+type ThemeMode = 'system' | 'light' | 'dark';
 
 const navItems = [
   { label: 'Home',           href: '/' },
@@ -13,7 +15,6 @@ const navItems = [
 
 interface NavbarProps {
   fullName?: string;
-  logoImage?: string;
   currentPath?: string;
 }
 
@@ -25,6 +26,7 @@ export default function Navbar({ fullName = 'Cris Charles', currentPath }: Navba
   });
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isNavHidden, setIsNavHidden] = useState(false);
+  const [themeMode, setThemeMode] = useState<ThemeMode>('system');
   const drawerOpenRef = useRef(false);
   const justClosedDrawerRef = useRef(false);
 
@@ -35,6 +37,15 @@ export default function Navbar({ fullName = 'Cris Charles', currentPath }: Navba
       setActivePath(window.location.pathname);
     }
   }, [currentPath]);
+
+  useEffect(() => {
+    const stored = localStorage.getItem('theme') as ThemeMode | null;
+    if (stored === 'light' || stored === 'dark') {
+      setThemeMode(stored);
+    } else {
+      setThemeMode('system');
+    }
+  }, []);
 
   useEffect(() => {
     const handleRoute = () => {
@@ -57,18 +68,12 @@ export default function Navbar({ fullName = 'Cris Charles', currentPath }: Navba
     let ticking = false;
 
     const onScroll = () => {
+      if (window.innerWidth >= 1024) return;
       if (!ticking) {
         window.requestAnimationFrame(() => {
           const currentY = window.scrollY;
 
-          if (currentY <= 20) {
-            setIsNavHidden(false);
-            lastY = currentY;
-            ticking = false;
-            return;
-          }
-
-          if (drawerOpenRef.current || justClosedDrawerRef.current) {
+          if (currentY <= 20 || drawerOpenRef.current || justClosedDrawerRef.current) {
             setIsNavHidden(false);
             lastY = currentY;
             ticking = false;
@@ -118,6 +123,25 @@ export default function Navbar({ fullName = 'Cris Charles', currentPath }: Navba
       return () => clearTimeout(timer);
     }
   }, [drawerOpen]);
+
+  const cycleTheme = () => {
+    haptic.tap();
+    const order: ThemeMode[] = ['system', 'light', 'dark'];
+    const next = order[(order.indexOf(themeMode) + 1) % order.length];
+    setThemeMode(next);
+
+    const resolved =
+      next === 'system'
+        ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        : next;
+
+    switchTheme(resolved);
+    if (next === 'system') {
+      try { localStorage.setItem('theme', 'system'); } catch {}
+    }
+  };
+
+  const themeLabel = themeMode === 'system' ? 'Auto' : themeMode === 'dark' ? 'Dark' : 'Light';
 
   const isActive = (href: string) => {
     const current = (activePath || '/').replace(/\/+$/, '') || '/';
@@ -184,11 +208,18 @@ export default function Navbar({ fullName = 'Cris Charles', currentPath }: Navba
           })}
         </nav>
 
-        {/* ── Bottom Controls & Resume ── */}
+        {/* ── Bottom Theme & Resume ── */}
         <div className="shrink-0 px-5 py-5 flex flex-col gap-3 mt-auto border-t border-border-custom">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground-custom">Preferences</span>
-            <ControlsDropdown />
+            <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground-custom">Theme</span>
+            <button
+              type="button"
+              onClick={cycleTheme}
+              aria-label={`Switch theme (current: ${themeLabel})`}
+              className="px-2.5 py-1 rounded-md border border-border-custom bg-card-custom hover:border-border-strong text-[11px] font-mono text-foreground-custom transition-colors cursor-pointer"
+            >
+              {themeLabel}
+            </button>
           </div>
 
           <a
@@ -271,8 +302,15 @@ export default function Navbar({ fullName = 'Cris Charles', currentPath }: Navba
 
           <div className="px-6 py-6 border-t border-border-custom flex flex-col gap-4 bg-background-custom">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground-custom">Preferences</span>
-              <ControlsDropdown />
+              <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground-custom">Theme</span>
+              <button
+                type="button"
+                onClick={cycleTheme}
+                aria-label={`Switch theme (current: ${themeLabel})`}
+                className="px-2.5 py-1 rounded-md border border-border-custom bg-card-custom hover:border-border-strong text-[11px] font-mono text-foreground-custom transition-colors cursor-pointer"
+              >
+                {themeLabel}
+              </button>
             </div>
 
             <div className="grid grid-cols-2 gap-3">

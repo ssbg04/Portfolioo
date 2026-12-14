@@ -5,9 +5,11 @@ import ProjectsList from '../components/Projects';
 import Footer from '../components/Footer';
 import { getProjects, getSiteSettings, getSocialLinks } from '../lib/data';
 
-const settings = await getSiteSettings();
-const allProjects = await getProjects();
-const socialLinks = await getSocialLinks();
+const [settings, allProjects, socialLinks] = await Promise.all([
+	getSiteSettings(),
+	getProjects(),
+	getSocialLinks(),
+]);
 ---
 
 <Layout 
@@ -15,7 +17,7 @@ const socialLinks = await getSocialLinks();
 	description="View all software engineering systems, tools, and web applications developed by Cris Charles Garcia."
 	image={settings.heroImage || settings.logoImage || '/logo.png'}
 >
-	<Navbar fullName={settings.fullName} logoImage={settings.logoImage} currentPath={Astro.url.pathname} client:load transition:persist="main-navbar" />
+	<Navbar fullName={settings.fullName} currentPath={Astro.url.pathname} client:load transition:persist="main-navbar" />
 
 	<main class="flex-1 pt-6 sm:pt-10 pb-16">
 		<div class="max-w-[56rem] mx-auto px-4 sm:px-6 mb-8 pb-5 border-b border-border-custom">
@@ -31,5 +33,5 @@ const socialLinks = await getSocialLinks();
 		<ProjectsList initialProjects={allProjects} showArchiveLink={false} sectionTag="02 — All Work" client:load />
 	</main>
 
-	<Footer fullName={settings.fullName} socialLinks={socialLinks} client:load />
+	<Footer fullName={settings.fullName} socialLinks={socialLinks} />
 </Layout>
