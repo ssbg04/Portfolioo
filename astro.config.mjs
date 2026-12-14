@@ -12,7 +12,10 @@ export default defineConfig({
   site: 'https://crischarles.com',
   trailingSlash: 'never',
   output: 'server',
-  adapter: cloudflare(),
+  session: false,
+  adapter: cloudflare({
+    imageService: 'passthrough',
+  }),
   integrations: [
     react(),
     sitemap({
