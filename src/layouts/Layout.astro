@@ -133,19 +133,6 @@ const isRootPage = Astro.url.pathname === '/';
 			<slot />
 		</div>
 
-		<!-- Back to Top Button (Zero-React Vanilla) -->
-		<div id="back-to-top-container" class="fixed bottom-6 left-5 sm:left-7 md:left-72 z-20 pointer-events-none opacity-0 transition-opacity duration-200">
-			<button
-				id="back-to-top-btn"
-				class="pointer-events-auto p-2.5 rounded-full bg-card-custom/95 hover:bg-card-custom text-foreground-custom border border-border-custom shadow-md hover:border-primary-custom/40 active:scale-95 transition-all duration-150 cursor-pointer group"
-				aria-label="Back to top"
-			>
-				<svg class="w-4 h-4 text-foreground-custom stroke-[2] group-hover:-translate-y-0.5 transition-transform duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
-				</svg>
-			</button>
-		</div>
-
 		<!-- Offline / Online Toast Banner (Zero-React Vanilla) -->
 		<div
 			id="network-status-toast"
@@ -161,39 +148,9 @@ const isRootPage = Astro.url.pathname === '/';
 			<PortfolioAssistantFAB client:idle transition:persist="portfolio-assistant" />
 		)}
 
-		<!-- Vanilla Scripts for BackToTop and NetworkStatus -->
+		<!-- Vanilla Script for NetworkStatus -->
 		<script is:inline>
 			(function() {
-				// 1. Back to Top
-				var btnContainer = document.getElementById('back-to-top-container');
-				var btn = document.getElementById('back-to-top-btn');
-				if (btnContainer && btn) {
-					var ticking = false;
-					function onScroll() {
-						if (!ticking) {
-							window.requestAnimationFrame(function() {
-								var scrollY = window.scrollY;
-								var scrollHeight = document.documentElement.scrollHeight;
-								var innerHeight = window.innerHeight;
-								var nearBottom = (scrollHeight - (scrollY + innerHeight)) < 220;
-
-								if (scrollY > 400 && !nearBottom) {
-									btnContainer.classList.remove('opacity-0', 'pointer-events-none');
-								} else {
-									btnContainer.classList.add('opacity-0', 'pointer-events-none');
-								}
-								ticking = false;
-							});
-							ticking = true;
-						}
-					}
-					window.addEventListener('scroll', onScroll, { passive: true });
-					btn.addEventListener('click', function() {
-						window.scrollTo({ top: 0, behavior: 'smooth' });
-					});
-				}
-
-				// 2. Network Status
 				var toast = document.getElementById('network-status-toast');
 				var dot = document.getElementById('network-status-dot');
 				var text = document.getElementById('network-status-text');
