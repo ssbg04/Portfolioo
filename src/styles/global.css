@@ -43,12 +43,9 @@
     --primary-color:     #0a0a0a;
     --primary-fg-color:  #ffffff;
     --secondary-color:   #737373;
-    --accent-pink:       #0a0a0a;
-    --accent-green:      #0a0a0a;
     --muted-color:       rgba(10, 10, 10, 0.04);
 
     --nav-bg:            rgba(255, 255, 255, 0.92);
-    --nav-drawer-bg:     #ffffff;
     --card-bg:           #ffffff;
 
     /* ─── Low-Alpha Ground-Contact Shadows ─── */
@@ -56,20 +53,6 @@
     --shadow-md:         0 8px 22px -14px rgba(0, 0, 0, 0.25);
     --shadow-lg:         0 18px 36px -20px rgba(0, 0, 0, 0.40);
     --shadow-hover:      0 18px 36px -20px rgba(0, 0, 0, 0.35);
-
-    --neo-border:        1px solid var(--border-color);
-    --neo-shadow:        var(--shadow-sm);
-    --neo-shadow-hover:  var(--shadow-hover);
-    --neo-shadow-active: var(--shadow-sm);
-    --neo-shadow-sm:     var(--shadow-sm);
-
-    /* ─── Glass & Surface ─── */
-    --glass-bg:          rgba(255, 255, 255, 0.85);
-    --glass-border:      var(--border-color);
-    --glass-blur:        14px;
-    --glass-saturate:    160%;
-    --glass-shadow:      var(--shadow-md);
-    --glass-shadow-hover:var(--shadow-hover);
 
     /* ─── Radii Ladder: 16px / 12px / 8px / 6px / full ─── */
     --bento-radius:      16px;
@@ -108,12 +91,9 @@
     --primary-color:     #f4f4f5;
     --primary-fg-color:  #0c0c0f;
     --secondary-color:   #a0a0a8;
-    --accent-pink:       #f4f4f5;
-    --accent-green:      #f4f4f5;
     --muted-color:       rgba(244, 244, 245, 0.05);
 
     --nav-bg:            rgba(12, 12, 15, 0.92);
-    --nav-drawer-bg:     #0c0c0f;
     --card-bg:           #141418;
 
     /* In dark mode, rely primarily on hairline borders */
@@ -121,19 +101,6 @@
     --shadow-md:         0 4px 16px -8px rgba(0, 0, 0, 0.50);
     --shadow-lg:         0 8px 24px -10px rgba(0, 0, 0, 0.65);
     --shadow-hover:      0 8px 24px -10px rgba(0, 0, 0, 0.60);
-
-    --neo-border:        1px solid var(--border-color);
-    --neo-shadow:        var(--shadow-sm);
-    --neo-shadow-hover:  var(--shadow-hover);
-    --neo-shadow-active: var(--shadow-sm);
-    --neo-shadow-sm:     var(--shadow-sm);
-
-    --glass-bg:          rgba(18, 18, 22, 0.85);
-    --glass-border:      var(--border-color);
-    --glass-blur:        14px;
-    --glass-saturate:    140%;
-    --glass-shadow:      var(--shadow-md);
-    --glass-shadow-hover:var(--shadow-hover);
 
     --halftone-color:    96, 165, 250;
     --halftone-opacity:  0.30;

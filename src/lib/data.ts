@@ -483,10 +483,25 @@ export const mockGalleryItems: GalleryItem[] = [
 ];
 
 // ==========================================
-// Sanity CMS Fetch Logic
+// Sanity CMS Fetch Logic (with Isolate TTL Cache)
 // ==========================================
 
+const CACHE_TTL_MS = 120_000; // 2 minutes per isolate
+const memoryCache = new Map<string, { data: unknown; expiresAt: number }>();
+
+async function cached<T>(key: string, fetcher: () => Promise<T>): Promise<T> {
+  const now = Date.now();
+  const hit = memoryCache.get(key);
+  if (hit && hit.expiresAt > now) {
+    return hit.data as T;
+  }
+  const data = await fetcher();
+  memoryCache.set(key, { data, expiresAt: now + CACHE_TTL_MS });
+  return data;
+}
+
 export async function getSiteSettings(): Promise<SiteSettings> {
+  return cached('siteSettings', async () => {
   try {
     if (!sanityClient) return mockSiteSettings;
     const settings = await sanityClient.fetch(`*[_type == "siteSettings"][0]{
@@ -533,9 +548,11 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     console.error('Error fetching siteSettings from Sanity:', error);
     return mockSiteSettings;
   }
+  });
 }
 
 export async function getSocialLinks(): Promise<SocialLink[]> {
+  return cached('socialLinks', async () => {
   try {
     if (!sanityClient) return mockSocialLinks;
     const links = await sanityClient.fetch(`*[_type == "socialLink"] | order(coalesce(order, 99) asc)`);
@@ -565,9 +582,11 @@ export async function getSocialLinks(): Promise<SocialLink[]> {
     console.error('Error fetching socialLink from Sanity:', error);
     return mockSocialLinks;
   }
+  });
 }
 
 export async function getSkills(): Promise<Skill[]> {
+  return cached('skills', async () => {
   try {
     if (!sanityClient) return mockSkills;
     const skills = await sanityClient.fetch(`*[_type == "skill"] | order(coalesce(order, 99) asc)`);
@@ -582,9 +601,11 @@ export async function getSkills(): Promise<Skill[]> {
     console.error('Error fetching skill from Sanity:', error);
     return mockSkills;
   }
+  });
 }
 
 export async function getCertifications(featuredOnly = false): Promise<Certification[]> {
+  return cached(`certifications:${featuredOnly}`, async () => {
   try {
     if (!sanityClient) return featuredOnly ? mockCertifications.filter(c => c.featured) : mockCertifications;
 
@@ -627,9 +648,11 @@ export async function getCertifications(featuredOnly = false): Promise<Certifica
     console.error('Error fetching certification from Sanity:', error);
     return featuredOnly ? mockCertifications.filter(c => c.featured) : mockCertifications;
   }
+  });
 }
 
 export async function getProjects(featuredOnly = false): Promise<Project[]> {
+  return cached(`projects:${featuredOnly}`, async () => {
   try {
     if (!sanityClient) return featuredOnly ? mockProjects.filter(p => p.featured) : mockProjects;
 
@@ -668,9 +691,11 @@ export async function getProjects(featuredOnly = false): Promise<Project[]> {
     console.error('Error fetching projects from Sanity:', error);
     return featuredOnly ? mockProjects.filter(p => p.featured) : mockProjects;
   }
+  });
 }
 
 export async function getExperience(): Promise<Experience[]> {
+  return cached('experience', async () => {
   try {
     if (!sanityClient) return mockExperience;
     const experience = await sanityClient.fetch(`*[_type == "experience"] | order(coalesce(order, 99) asc, startDate desc)`);
@@ -697,9 +722,11 @@ export async function getExperience(): Promise<Experience[]> {
     console.error('Error fetching experience from Sanity:', error);
     return mockExperience;
   }
+  });
 }
 
 export async function getEducation(): Promise<Education[]> {
+  return cached('education', async () => {
   try {
     if (!sanityClient) return mockEducation;
     const education = await sanityClient.fetch(`*[_type == "education"] | order(coalesce(order, 99) asc, startDate desc)`);
@@ -718,9 +745,11 @@ export async function getEducation(): Promise<Education[]> {
     console.error('Error fetching education from Sanity:', error);
     return mockEducation;
   }
+  });
 }
 
 export async function getTestimonials(): Promise<Testimonial[]> {
+  return cached('testimonials', async () => {
   try {
     if (!sanityClient) return [];
     const testimonials = await sanityClient.fetch(`*[_type == "testimonial"] | order(coalesce(order, 99) asc)`);
@@ -738,9 +767,11 @@ export async function getTestimonials(): Promise<Testimonial[]> {
     console.error('Error fetching testimonial from Sanity:', error);
     return [];
   }
+  });
 }
 
 export async function getGalleryItems(): Promise<GalleryItem[]> {
+  return cached('galleryItems', async () => {
   try {
     if (!sanityClient) return mockGalleryItems;
     const items = await sanityClient.fetch(`*[_type == "galleryItem"] | order(coalesce(order, 99) asc, _createdAt desc)`);
@@ -757,4 +788,5 @@ export async function getGalleryItems(): Promise<GalleryItem[]> {
     console.error('Error fetching gallery items from Sanity:', error);
     return mockGalleryItems;
   }
+  });
 }

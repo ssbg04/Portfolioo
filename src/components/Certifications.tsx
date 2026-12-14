@@ -1,5 +1,6 @@
 import React, { useState, lazy, Suspense } from 'react';
-import { mockCertifications, isDocumentCertificate, type Certification } from '../lib/data';
+import type { Certification } from '../lib/data';
+import { isDocumentCertificate } from '../lib/cert-utils';
 import haptic from '../lib/haptics';
 
 const CertificationModal = lazy(() => import('./CertificationModal'));
@@ -13,9 +14,8 @@ interface Props {
 
 type FilterMode = 'all' | 'certificates' | 'badges';
 
-export default function Certifications({ certifications, extraCerts = [], sectionTag = 'Certifications' }: Props) {
-  const baseCerts = (certifications && certifications.length > 0) ? certifications : mockCertifications;
-  const allCerts = [...baseCerts, ...extraCerts];
+export default function Certifications({ certifications = [], extraCerts = [], sectionTag = 'Certifications' }: Props) {
+  const allCerts = [...certifications, ...extraCerts];
 
   const [filterMode, setFilterMode] = useState<FilterMode>('all');
   const [selectedCert, setSelectedCert] = useState<Certification | null>(null);

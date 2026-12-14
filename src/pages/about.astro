@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Navbar from '../components/Navbar';
+import Navbar from '../components/Navbar.astro';
 import AboutDetails from '../components/About';
 import GithubContributions from '../components/GithubContributions';
 import SkillsList from '../components/Skills';
@@ -21,7 +21,7 @@ const [settings, experience, education, skills, socialLinks] = await Promise.all
 	description="Learn more about Cris Charles Garcia's professional history, technical expertise, education, and developer biography."
 	image={settings.heroImage || settings.logoImage || '/logo.png'}
 >
-	<Navbar fullName={settings.fullName} currentPath={Astro.url.pathname} client:load transition:persist="main-navbar" />
+	<Navbar fullName={settings.fullName} currentPath={Astro.url.pathname} />
 
 	<main class="flex-1 pb-16 pt-4 sm:pt-6">
 		<AboutDetails settings={settings} experience={experience} education={education} sectionTag="01 — Biography" isPage={true} />

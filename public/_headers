@@ -4,6 +4,18 @@
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
 
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/logo.png
+  Cache-Control: public, max-age=86400
+
+/favicon.ico
+  Cache-Control: public, max-age=86400
+
+/CV-Cris-Charles-Garcia.pdf
+  Cache-Control: public, max-age=86400
+
 /images/cert*
   X-Robots-Tag: noindex, noimageindex, nofollow, nosnippet
 

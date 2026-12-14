@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { isDocumentCertificate, type Certification } from '../lib/data';
+import type { Certification } from '../lib/data';
+import { isDocumentCertificate } from '../lib/cert-utils';
 import haptic from '../lib/haptics';
 
 interface CertificationModalProps {

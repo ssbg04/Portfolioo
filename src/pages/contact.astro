@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Navbar from '../components/Navbar';
+import Navbar from '../components/Navbar.astro';
 import ContactForm from '../components/ContactForm';
 import Footer from '../components/Footer';
 import { getSiteSettings, getSocialLinks } from '../lib/data';
@@ -16,7 +16,7 @@ const [settings, socialLinks] = await Promise.all([
 	description="Get in touch with Cris Charles Garcia for opportunities, consulting, or project collaborations."
 	image={settings.heroImage || settings.logoImage || '/logo.png'}
 >
-	<Navbar fullName={settings.fullName} currentPath={Astro.url.pathname} client:load transition:persist="main-navbar" />
+	<Navbar fullName={settings.fullName} currentPath={Astro.url.pathname} />
 
 	<main class="flex-1 pt-6 sm:pt-10 pb-16">
 		<div class="max-w-[56rem] mx-auto px-4 sm:px-6 mb-8 pb-5 border-b border-border-custom">

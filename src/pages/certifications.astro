@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Navbar from '../components/Navbar';
+import Navbar from '../components/Navbar.astro';
 import Certifications from '../components/Certifications';
 import Footer from '../components/Footer';
 import { getSiteSettings, getCertifications, getSocialLinks } from '../lib/data';
@@ -17,7 +17,7 @@ const [settings, certifications, socialLinks] = await Promise.all([
   description="Verified credentials and certifications earned by Cris Charles Garcia from Cisco and other industry-recognized programs."
   image={settings.heroImage || settings.logoImage || '/logo.png'}
 >
-  <Navbar fullName={settings.fullName} currentPath={Astro.url.pathname} client:load transition:persist="main-navbar" />
+  <Navbar fullName={settings.fullName} currentPath={Astro.url.pathname} />
 
   <main class="flex-1 min-h-screen pt-4 sm:pt-8 pb-16">
     <Certifications certifications={certifications} isPage={true} client:load />

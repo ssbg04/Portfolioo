@@ -26,15 +26,6 @@ export default function Hero({
   socialLinks = [],
   resumeFile = '/CV-Cris-Charles-Garcia.pdf'
 }: HeroProps) {
-  const handleSmoothScroll = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
-    e.preventDefault();
-    const element = document.getElementById(targetId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      window.history.pushState(null, '', `#${targetId}`);
-    }
-  };
-
   const linksToRender = (socialLinks.length > 0
     ? socialLinks.filter(l => l.showInHero !== false)
     : [
@@ -97,7 +88,6 @@ export default function Hero({
 
               <a
                 href="#projects"
-                onClick={(e) => handleSmoothScroll(e, 'projects')}
                 className="text-xs font-mono text-muted-foreground-custom hover:text-foreground-custom transition-colors flex items-center gap-1.5 py-1"
               >
                 <span>View Projects</span>
@@ -106,7 +96,6 @@ export default function Hero({
 
               <a
                 href="#contact"
-                onClick={(e) => handleSmoothScroll(e, 'contact')}
                 className="text-xs font-mono text-muted-foreground-custom hover:text-foreground-custom transition-colors flex items-center gap-1.5 py-1"
               >
                 <span>Contact</span>

@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Navbar from '../components/Navbar';
+import Navbar from '../components/Navbar.astro';
 import ProjectsList from '../components/Projects';
 import Footer from '../components/Footer';
 import { getProjects, getSiteSettings, getSocialLinks } from '../lib/data';
@@ -17,7 +17,7 @@ const [settings, allProjects, socialLinks] = await Promise.all([
 	description="View all software engineering systems, tools, and web applications developed by Cris Charles Garcia."
 	image={settings.heroImage || settings.logoImage || '/logo.png'}
 >
-	<Navbar fullName={settings.fullName} currentPath={Astro.url.pathname} client:load transition:persist="main-navbar" />
+	<Navbar fullName={settings.fullName} currentPath={Astro.url.pathname} />
 
 	<main class="flex-1 pt-6 sm:pt-10 pb-16">
 		<div class="max-w-[56rem] mx-auto px-4 sm:px-6 mb-8 pb-5 border-b border-border-custom">

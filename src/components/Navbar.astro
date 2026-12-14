@@ -1,0 +1,391 @@
+---
+interface Props {
+  fullName?: string;
+  currentPath?: string;
+}
+
+const { fullName = 'Cris Charles', currentPath = '/' } = Astro.props;
+
+const navItems = [
+  { label: 'Home',           href: '/' },
+  { label: 'Projects',       href: '/projects' },
+  { label: 'About',          href: '/about' },
+  { label: 'Certifications', href: '/certifications' },
+  { label: 'Contact',        href: '/contact' },
+  { label: 'Gallery',        href: '/gallery' },
+];
+
+const isActive = (href: string) => {
+  const current = (currentPath || '/').replace(/\/+$/, '') || '/';
+  const target = (href || '').replace(/\/+$/, '') || '/';
+  if (target === '/') return current === '/';
+  return current === target || current.startsWith(target + '/');
+};
+---
+
+{/* ══════════════════════════════════════════════════════ */}
+{/* DESKTOP — bryl-minimal Fixed Left Sidebar (14rem)      */}
+{/* ══════════════════════════════════════════════════════ */}
+<aside
+  id="desktop-sidebar-nav"
+  transition:persist="main-navbar-desktop"
+  class="hidden lg:flex fixed top-0 left-0 bottom-0 z-40 w-[var(--sidebar-width)] h-full flex-col select-none overflow-hidden bg-background-custom border-r border-border-custom"
+  aria-label="Sidebar navigation"
+>
+  <div class="shrink-0 px-6 pt-7 pb-5 flex flex-col border-b border-border-custom">
+    <a
+      href="/"
+      class="flex flex-col group focus:outline-none focus-visible:underline"
+    >
+      <span class="font-mono text-sm font-medium tracking-tight text-foreground-custom truncate">
+        {fullName}
+      </span>
+      <span class="text-[10px] font-mono uppercase tracking-widest text-muted-foreground-custom mt-1 truncate">
+        systems &amp; apps
+      </span>
+    </a>
+  </div>
+
+  <nav
+    class="flex-1 min-h-0 overflow-y-auto px-4 py-6 flex flex-col gap-1.5"
+    aria-label="Sidebar main links"
+  >
+    {navItems.map((item) => {
+      const active = isActive(item.href);
+      return (
+        <a
+          href={item.href}
+          data-nav-href={item.href}
+          aria-current={active ? 'page' : undefined}
+          class={`nav-link group flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[13px] font-mono transition-colors ${
+            active
+              ? 'text-foreground-custom font-medium'
+              : 'text-muted-foreground-custom hover:text-foreground-custom'
+          }`}
+        >
+          <span
+            class={`nav-arrow text-xs transition-opacity duration-150 ${
+              active ? 'opacity-100 text-foreground-custom' : 'opacity-0 -translate-x-1 group-hover:opacity-40 group-hover:translate-x-0'
+            }`}
+            aria-hidden="true"
+          >
+            →
+          </span>
+          <span class="truncate">{item.label}</span>
+        </a>
+      );
+    })}
+  </nav>
+
+  <div class="shrink-0 px-5 py-5 flex flex-col gap-3 mt-auto border-t border-border-custom">
+    <div class="flex items-center justify-between">
+      <span class="text-[10px] font-mono uppercase tracking-widest text-muted-foreground-custom">Theme</span>
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label="Switch theme"
+        class="px-2.5 py-1 rounded-md border border-border-custom bg-card-custom hover:border-border-strong text-[11px] font-mono text-foreground-custom transition-colors cursor-pointer"
+      >
+        Auto
+      </button>
+    </div>
+
+    <a
+      href="/CV-Cris-Charles-Garcia.pdf"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="bryl-btn-primary w-full justify-center text-center text-xs"
+    >
+      <span>Resume / CV</span>
+      <span class="text-[11px]" aria-hidden="true">↗</span>
+    </a>
+  </div>
+</aside>
+
+{/* ══════════════════════════════════════════════════════ */}
+{/* MOBILE — bryl-minimal Sticky Top Header (< 1024px)     */}
+{/* ══════════════════════════════════════════════════════ */}
+<header
+  id="mobile-top-header"
+  transition:persist="main-navbar-mobile"
+  class="lg:hidden fixed top-0 inset-x-0 z-50 bg-background-custom/90 backdrop-blur-md border-b border-border-custom transition-transform duration-200"
+  style="height: var(--nav-height); transform: translateY(0);"
+>
+  <div class="px-5 h-full flex items-center justify-between gap-3">
+    <a
+      href="/"
+      class="font-mono text-sm font-medium tracking-tight text-foreground-custom"
+    >
+      {fullName}
+    </a>
+
+    <button
+      id="mobile-menu-toggle"
+      type="button"
+      class="flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border-custom bg-background-custom text-[11px] font-mono uppercase tracking-wider text-foreground-custom active:opacity-70 cursor-pointer"
+      aria-label="Open menu"
+      aria-expanded="false"
+    >
+      <span id="mobile-menu-label">Menu</span>
+      <span id="mobile-menu-icon" class="text-xs" aria-hidden="true">☰</span>
+    </button>
+  </div>
+</header>
+
+{/* ══════════════════════════════════════════════════════ */}
+{/* MOBILE — Fullscreen Minimal Drawer                     */}
+{/* ══════════════════════════════════════════════════════ */}
+<div
+  id="mobile-nav-drawer"
+  transition:persist="main-navbar-drawer"
+  class="hidden lg:hidden fixed inset-x-0 bottom-0 z-40 flex-col justify-between bg-background-custom/98 backdrop-blur-xl border-t border-border-custom select-none"
+  style="top: var(--nav-height); height: calc(100dvh - var(--nav-height));"
+>
+  <nav
+    class="flex-1 overflow-y-auto px-6 py-8 flex flex-col gap-3"
+    aria-label="Mobile navigation links"
+  >
+    {navItems.map((item) => {
+      const active = isActive(item.href);
+      return (
+        <a
+          href={item.href}
+          data-nav-href={item.href}
+          data-mobile-nav-link
+          aria-current={active ? 'page' : undefined}
+          class={`nav-link flex items-center gap-3 py-2.5 text-base font-mono transition-colors ${
+            active
+              ? 'text-foreground-custom font-semibold'
+              : 'text-muted-foreground-custom hover:text-foreground-custom font-normal'
+          }`}
+        >
+          <span class={`nav-arrow text-sm ${active ? 'opacity-100 text-foreground-custom' : 'opacity-0'}`}>→</span>
+          <span>{item.label}</span>
+        </a>
+      );
+    })}
+  </nav>
+
+  <div class="px-6 py-6 border-t border-border-custom flex flex-col gap-4 bg-background-custom">
+    <div class="flex items-center justify-between">
+      <span class="text-[10px] font-mono uppercase tracking-widest text-muted-foreground-custom">Theme</span>
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label="Switch theme"
+        class="px-2.5 py-1 rounded-md border border-border-custom bg-card-custom hover:border-border-strong text-[11px] font-mono text-foreground-custom transition-colors cursor-pointer"
+      >
+        Auto
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <a
+        href="/CV-Cris-Charles-Garcia.pdf"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="bryl-btn-secondary justify-center text-center text-xs"
+      >
+        <span>Resume</span>
+        <span class="text-[10px]">↗</span>
+      </a>
+      <a
+        href="/contact"
+        data-mobile-nav-link
+        class="bryl-btn-primary justify-center text-center text-xs"
+      >
+        <span>Contact</span>
+        <span class="text-[10px]" aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function() {
+    if (window.__brylNavInit) return;
+    window.__brylNavInit = true;
+
+    var drawerOpen = false;
+    var justClosed = false;
+    var closeTimer = null;
+
+    function getThemeMode() {
+      var stored = localStorage.getItem('theme');
+      return (stored === 'light' || stored === 'dark') ? stored : 'system';
+    }
+
+    function updateThemeButtons() {
+      var mode = getThemeMode();
+      var label = mode === 'system' ? 'Auto' : mode === 'dark' ? 'Dark' : 'Light';
+      document.querySelectorAll('[data-theme-toggle]').forEach(function(btn) {
+        btn.textContent = label;
+        btn.setAttribute('aria-label', 'Switch theme (current: ' + label + ')');
+      });
+    }
+
+    function applyThemeMode(mode) {
+      var resolved = mode === 'system'
+        ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        : mode;
+
+      var update = function() {
+        var root = document.documentElement;
+        root.classList.add('disable-transitions');
+        try { localStorage.setItem('theme', mode); } catch (e) {}
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (resolved === 'dark') {
+          root.classList.add('dark');
+          if (meta) meta.setAttribute('content', '#0c0c0f');
+        } else {
+          root.classList.remove('dark');
+          if (meta) meta.setAttribute('content', '#ffffff');
+        }
+        void root.offsetHeight;
+        requestAnimationFrame(function() {
+          requestAnimationFrame(function() {
+            root.classList.remove('disable-transitions');
+          });
+        });
+        window.dispatchEvent(new CustomEvent('theme-change', { detail: { theme: resolved } }));
+        updateThemeButtons();
+      };
+
+      if ('startViewTransition' in document && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.startViewTransition(update);
+      } else {
+        update();
+      }
+    }
+
+    function setDrawer(open) {
+      drawerOpen = open;
+      var drawer = document.getElementById('mobile-nav-drawer');
+      var toggle = document.getElementById('mobile-menu-toggle');
+      var label = document.getElementById('mobile-menu-label');
+      var icon = document.getElementById('mobile-menu-icon');
+      var header = document.getElementById('mobile-top-header');
+
+      if (drawer) {
+        drawer.classList.toggle('hidden', !open);
+        drawer.classList.toggle('flex', open);
+      }
+      if (toggle) {
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      }
+      if (label) label.textContent = open ? 'Close' : 'Menu';
+      if (icon) icon.textContent = open ? '✕' : '☰';
+      if (header && open) header.style.transform = 'translateY(0)';
+
+      if (open) {
+        justClosed = false;
+        clearTimeout(closeTimer);
+        document.body.style.overflow = 'hidden';
+      } else {
+        document.body.style.overflow = '';
+        justClosed = true;
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(function() { justClosed = false; }, 500);
+      }
+    }
+
+    function updateActiveLinks() {
+      var current = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+      document.querySelectorAll('a[data-nav-href]').forEach(function(a) {
+        var target = (a.getAttribute('data-nav-href') || '').replace(/\/+$/, '') || '/';
+        var active = target === '/' ? current === '/' : (current === target || current.startsWith(target + '/'));
+        var isMobile = a.hasAttribute('data-mobile-nav-link');
+        if (active) {
+          a.setAttribute('aria-current', 'page');
+          a.classList.add('text-foreground-custom', isMobile ? 'font-semibold' : 'font-medium');
+          a.classList.remove('text-muted-foreground-custom', 'hover:text-foreground-custom', 'font-normal');
+        } else {
+          a.removeAttribute('aria-current');
+          a.classList.remove('text-foreground-custom', 'font-semibold', 'font-medium');
+          a.classList.add('text-muted-foreground-custom', 'hover:text-foreground-custom');
+          if (isMobile) a.classList.add('font-normal');
+        }
+        var arrow = a.querySelector('.nav-arrow');
+        if (arrow) {
+          if (active) {
+            arrow.classList.add('opacity-100', 'text-foreground-custom');
+            arrow.classList.remove('opacity-0', '-translate-x-1', 'group-hover:opacity-40', 'group-hover:translate-x-0');
+          } else {
+            arrow.classList.remove('opacity-100', 'text-foreground-custom');
+            arrow.classList.add('opacity-0');
+            if (!isMobile) arrow.classList.add('-translate-x-1', 'group-hover:opacity-40', 'group-hover:translate-x-0');
+          }
+        }
+      });
+    }
+
+    document.addEventListener('click', function(e) {
+      var target = e.target;
+      if (!(target instanceof Element)) return;
+
+      var themeBtn = target.closest('[data-theme-toggle]');
+      if (themeBtn) {
+        var order = ['system', 'light', 'dark'];
+        var next = order[(order.indexOf(getThemeMode()) + 1) % order.length];
+        applyThemeMode(next);
+        return;
+      }
+
+      if (target.closest('#mobile-menu-toggle')) {
+        setDrawer(!drawerOpen);
+        return;
+      }
+
+      if (target.closest('[data-mobile-nav-link]')) {
+        setDrawer(false);
+      }
+    });
+
+    var lastY = window.scrollY;
+    var ticking = false;
+    window.addEventListener('scroll', function() {
+      if (window.innerWidth >= 1024) return;
+      if (!ticking) {
+        requestAnimationFrame(function() {
+          var header = document.getElementById('mobile-top-header');
+          var currentY = window.scrollY;
+          if (header) {
+            if (currentY <= 20 || drawerOpen || justClosed) {
+              header.style.transform = 'translateY(0)';
+            } else if (currentY - lastY > 8 && currentY > 60) {
+              header.style.transform = 'translateY(-100%)';
+            } else if (currentY - lastY < -8) {
+              header.style.transform = 'translateY(0)';
+            }
+          }
+          lastY = currentY;
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }, { passive: true });
+
+    window.addEventListener('resize', function() {
+      if (window.innerWidth >= 1024 && drawerOpen) {
+        setDrawer(false);
+      }
+    }, { passive: true });
+
+    var onRoute = function() {
+      setDrawer(false);
+      var header = document.getElementById('mobile-top-header');
+      if (header) header.style.transform = 'translateY(0)';
+      updateActiveLinks();
+      updateThemeButtons();
+    };
+
+    document.addEventListener('astro:page-load', onRoute);
+    document.addEventListener('astro:after-swap', onRoute);
+    window.addEventListener('popstate', onRoute);
+    window.addEventListener('theme-change', updateThemeButtons);
+
+    updateThemeButtons();
+    updateActiveLinks();
+  })();
+</script>

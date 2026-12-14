@@ -43,26 +43,28 @@ export default function Projects({
             </h2>
           </div>
 
-          {/* Filter Pills (Understated mono pills) */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            {filterOptions.map((opt) => {
-              const active = filter === opt;
-              return (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setFilter(opt)}
-                  className={`text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-full transition-all cursor-pointer ${
-                    active
-                      ? 'bg-foreground-custom text-background-custom font-semibold'
-                      : 'border border-border-custom text-muted-foreground-custom hover:text-foreground-custom hover:border-border-strong bg-transparent'
-                  }`}
-                >
-                  {opt}
-                </button>
-              );
-            })}
-          </div>
+          {/* Filter Pills (Shown on full archive, hidden on compact homepage preview) */}
+          {!limit && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {filterOptions.map((opt) => {
+                const active = filter === opt;
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => setFilter(opt)}
+                    className={`text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-full transition-all cursor-pointer ${
+                      active
+                        ? 'bg-foreground-custom text-background-custom font-semibold'
+                        : 'border border-border-custom text-muted-foreground-custom hover:text-foreground-custom hover:border-border-strong bg-transparent'
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Project Cards (bryl-minimal: 16px radius, hairline border, soft shadow, image zoom 1.04) */}
