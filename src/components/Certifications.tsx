@@ -34,9 +34,15 @@ export default function Certifications({ certifications = [], extraCerts = [], i
 
         {/* Section Header + Inline Filter Pills */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 mb-6 sm:mb-8 border-b border-border-custom">
-          <h2 className="font-display text-2xl sm:text-3xl tracking-tight text-foreground-custom">
-            Verified Credentials
-          </h2>
+          {isPage ? (
+            <h1 className="font-display text-3xl sm:text-4xl tracking-tight text-foreground-custom">
+              Verified Credentials
+            </h1>
+          ) : (
+            <h2 className="font-display text-2xl sm:text-3xl tracking-tight text-foreground-custom">
+              Verified Credentials
+            </h2>
+          )}
 
           {hasBothTypes && (
             <div className="flex flex-wrap items-center gap-1.5">
