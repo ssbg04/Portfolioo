@@ -177,7 +177,7 @@ const isActive = (href: string) => {
 <header
   id="mobile-top-header"
   transition:persist="main-navbar-mobile"
-  class="lg:hidden fixed top-0 inset-x-0 z-50 bg-background-custom/90 backdrop-blur-md border-b border-border-custom"
+  class="lg:hidden fixed top-0 inset-x-0 z-50 bg-transparent border-b border-transparent transition-[background-color,border-color] duration-200"
   style="height: var(--nav-height);"
 >
   <div class="px-5 h-full flex items-center justify-between gap-3">
@@ -411,6 +411,17 @@ const isActive = (href: string) => {
       }
     }
 
+    function syncHeaderSurface() {
+      var header = document.getElementById('mobile-top-header');
+      if (!header) return;
+      var solid = drawerOpen || window.scrollY > 12;
+      header.classList.toggle('bg-transparent', !solid);
+      header.classList.toggle('border-transparent', !solid);
+      header.classList.toggle('bg-background-custom/90', solid);
+      header.classList.toggle('backdrop-blur-md', solid);
+      header.classList.toggle('border-border-custom', solid);
+    }
+
     function setDrawer(open, fromPopOrNav) {
       var wasOpen = drawerOpen;
       drawerOpen = open;
@@ -434,6 +445,7 @@ const isActive = (href: string) => {
       if (label) label.textContent = open ? 'Close' : 'Menu';
       if (icon) icon.textContent = open ? '✕' : '☰';
       document.body.style.overflow = open ? 'hidden' : '';
+      syncHeaderSurface();
 
       if (open && !wasOpen && window.history.state?.__modalKey !== 'nav-drawer') {
         window.history.pushState(Object.assign({}, window.history.state || {}, { __modalKey: 'nav-drawer' }), '');
@@ -523,6 +535,7 @@ const isActive = (href: string) => {
             var pct = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
             bar.style.transform = 'scaleX(' + pct.toFixed(4) + ')';
           }
+          syncHeaderSurface();
           ticking = false;
         });
         ticking = true;
@@ -539,6 +552,7 @@ const isActive = (href: string) => {
       setDrawer(false, true);
       var bar = document.getElementById('nav-scroll-progress');
       if (bar) bar.style.transform = 'scaleX(0)';
+      syncHeaderSurface();
       updateActiveLinks();
       updateThemeButtons();
     };
@@ -557,5 +571,6 @@ const isActive = (href: string) => {
 
     updateThemeButtons();
     updateActiveLinks();
+    syncHeaderSurface();
   })();
 </script>
