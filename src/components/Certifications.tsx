@@ -29,48 +29,46 @@ export default function Certifications({ certifications = [], extraCerts = [], i
   const hasBothTypes = documentCerts.length > 0 && skillBadges.length > 0;
 
   return (
-    <section id="certifications" className="py-12 sm:py-16 border-b border-border-custom bryl-entrance stagger-5 relative">
+    <section id="certifications" className={`${isPage ? 'pt-0 pb-12 sm:pb-16' : 'py-12 sm:py-16 border-b border-border-custom'} bryl-entrance stagger-5 relative`}>
       <div className="max-w-[56rem] mx-auto px-4 sm:px-6 relative z-10">
 
         {/* Section Header + Inline Filter Pills */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 mb-6 sm:mb-8 border-b border-border-custom">
-          {isPage ? (
-            <h1 className="font-display text-3xl sm:text-4xl tracking-tight text-foreground-custom">
-              Verified Credentials
-            </h1>
-          ) : (
-            <h2 className="font-display text-2xl sm:text-3xl tracking-tight text-foreground-custom">
-              Verified Credentials
-            </h2>
-          )}
+        {(!isPage || hasBothTypes) && (
+          <div className={`flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 mb-6 sm:mb-8 ${!isPage ? 'border-b border-border-custom' : ''}`}>
+            {!isPage && (
+              <h2 className="font-display text-2xl sm:text-3xl tracking-tight text-foreground-custom">
+                Verified Credentials
+              </h2>
+            )}
 
-          {hasBothTypes && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              {(['all', 'certificates', 'badges'] as const).map((mode) => {
-                const active = filterMode === mode;
-                const count = mode === 'all' ? allCerts.length : mode === 'certificates' ? documentCerts.length : skillBadges.length;
-                return (
-                  <button
-                    key={mode}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      haptic.tap();
-                      setFilterMode(mode);
-                    }}
-                    className={`text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-full transition-all cursor-pointer ${
-                      active
-                        ? 'bg-foreground-custom text-background-custom font-semibold'
-                        : 'border border-border-custom text-muted-foreground-custom hover:text-foreground-custom hover:border-border-strong bg-transparent'
-                    }`}
-                  >
-                    {mode} ({count})
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
+            {hasBothTypes && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(['all', 'certificates', 'badges'] as const).map((mode) => {
+                  const active = filterMode === mode;
+                  const count = mode === 'all' ? allCerts.length : mode === 'certificates' ? documentCerts.length : skillBadges.length;
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => {
+                        haptic.tap();
+                        setFilterMode(mode);
+                      }}
+                      className={`text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-full transition-all cursor-pointer ${
+                        active
+                          ? 'bg-foreground-custom text-background-custom font-semibold'
+                          : 'border border-border-custom text-muted-foreground-custom hover:text-foreground-custom hover:border-border-strong bg-transparent'
+                      }`}
+                    >
+                      {mode} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="space-y-6">
           {/* Formal Certificates (Full-width hairline rows) */}

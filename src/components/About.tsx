@@ -26,30 +26,26 @@ export default function About({
   const hasEducation = education && education.length > 0;
 
   return (
-    <section id="about" className="pt-12 sm:pt-16 pb-5 sm:pb-6 bryl-entrance stagger-4">
+    <section id="about" className={`${isPage ? 'pt-2 pb-5 sm:pb-6' : 'pt-12 sm:pt-16 pb-5 sm:pb-6'} bryl-entrance stagger-4`}>
       <div className="max-w-[56rem] mx-auto px-4 sm:px-6">
 
-        {/* Section Header */}
-        <div className="flex items-end justify-between gap-4 pb-4 mb-6 sm:mb-8 border-b border-border-custom">
-          {isPage ? (
-            <h1 className="font-display text-3xl sm:text-4xl tracking-tight text-foreground-custom">
-              Experience &amp; Background
-            </h1>
-          ) : (
+        {/* Section Header (Homepage only; /about renders its own page H1) */}
+        {!isPage && (
+          <div className="flex items-end justify-between gap-4 pb-4 mb-6 sm:mb-8 border-b border-border-custom">
             <h2 className="font-display text-2xl sm:text-3xl tracking-tight text-foreground-custom">
               Experience &amp; Background
             </h2>
-          )}
-          <a
-            href={resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs font-mono text-muted-foreground-custom hover:text-foreground-custom transition-colors inline-flex items-center gap-1 shrink-0"
-          >
-            <span>CV</span>
-            <span className="text-[10px] opacity-60" aria-hidden="true">↗</span>
-          </a>
-        </div>
+            <a
+              href={resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-mono text-muted-foreground-custom hover:text-foreground-custom transition-colors inline-flex items-center gap-1 shrink-0"
+            >
+              <span>CV</span>
+              <span className="text-[10px] opacity-60" aria-hidden="true">↗</span>
+            </a>
+          </div>
+        )}
 
         {/* Concise Lead Biography (No redundant environment box) */}
         {paragraphs.length > 0 && (

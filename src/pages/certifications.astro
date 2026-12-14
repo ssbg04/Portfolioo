@@ -19,7 +19,16 @@ const [settings, certifications, socialLinks] = await Promise.all([
 >
   <Navbar fullName={settings.fullName} currentPath={Astro.url.pathname} />
 
-  <main class="flex-1 min-h-screen pt-4 sm:pt-8 pb-16">
+  <main class="flex-1 min-h-screen pt-6 sm:pt-10 pb-8">
+    <div class="max-w-[56rem] mx-auto px-4 sm:px-6 mb-6 pb-5 border-b border-border-custom">
+      <h1 class="font-display text-3xl sm:text-4xl tracking-tight text-foreground-custom">
+        Certifications
+      </h1>
+      <p class="text-xs font-mono text-muted-foreground-custom mt-2">
+        Verified national certificates, networking credentials, and digital badges
+      </p>
+    </div>
+
     <Certifications certifications={certifications} isPage={true} client:load />
   </main>
 
