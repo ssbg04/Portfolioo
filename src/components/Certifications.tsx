@@ -8,13 +8,12 @@ const CertificationModal = lazy(() => import('./CertificationModal'));
 interface Props {
   certifications?: Certification[];
   extraCerts?: Certification[];
-  sectionTag?: string;
   isPage?: boolean;
 }
 
 type FilterMode = 'all' | 'certificates' | 'badges';
 
-export default function Certifications({ certifications = [], extraCerts = [], sectionTag = 'Certifications' }: Props) {
+export default function Certifications({ certifications = [], extraCerts = [], isPage = false }: Props) {
   const allCerts = [...certifications, ...extraCerts];
 
   const [filterMode, setFilterMode] = useState<FilterMode>('all');
@@ -33,81 +32,47 @@ export default function Certifications({ certifications = [], extraCerts = [], s
     <section id="certifications" className="py-12 sm:py-16 border-b border-border-custom bryl-entrance stagger-5 relative">
       <div className="max-w-[56rem] mx-auto px-4 sm:px-6 relative z-10">
 
-        {/* Section Header */}
-        <div className="pb-4 mb-6 sm:mb-8 border-b border-border-custom">
-          <span className="section-marker mb-1 block">
-            {sectionTag.includes('—') ? sectionTag : `05 — ${sectionTag}`}
-          </span>
+        {/* Section Header + Inline Filter Pills */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 mb-6 sm:mb-8 border-b border-border-custom">
           <h2 className="font-display text-2xl sm:text-3xl tracking-tight text-foreground-custom">
             Verified Credentials
           </h2>
+
+          {hasBothTypes && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(['all', 'certificates', 'badges'] as const).map((mode) => {
+                const active = filterMode === mode;
+                const count = mode === 'all' ? allCerts.length : mode === 'certificates' ? documentCerts.length : skillBadges.length;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      haptic.tap();
+                      setFilterMode(mode);
+                    }}
+                    className={`text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-full transition-all cursor-pointer ${
+                      active
+                        ? 'bg-foreground-custom text-background-custom font-semibold'
+                        : 'border border-border-custom text-muted-foreground-custom hover:text-foreground-custom hover:border-border-strong bg-transparent'
+                    }`}
+                  >
+                    {mode} ({count})
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        {/* Category Filter Tabs */}
-        {hasBothTypes && (
-          <div className="mb-6 sm:mb-8">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  haptic.tap();
-                  setFilterMode('all');
-                }}
-                className={`text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-full transition-all cursor-pointer ${
-                  filterMode === 'all'
-                    ? 'bg-foreground-custom text-background-custom font-semibold'
-                    : 'border border-border-custom text-muted-foreground-custom hover:text-foreground-custom hover:border-border-strong bg-transparent'
-                }`}
-              >
-                all ({allCerts.length})
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  haptic.tap();
-                  setFilterMode('certificates');
-                }}
-                className={`text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-full transition-all cursor-pointer ${
-                  filterMode === 'certificates'
-                    ? 'bg-foreground-custom text-background-custom font-semibold'
-                    : 'border border-border-custom text-muted-foreground-custom hover:text-foreground-custom hover:border-border-strong bg-transparent'
-                }`}
-              >
-                certificates ({documentCerts.length})
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  haptic.tap();
-                  setFilterMode('badges');
-                }}
-                className={`text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-full transition-all cursor-pointer ${
-                  filterMode === 'badges'
-                    ? 'bg-foreground-custom text-background-custom font-semibold'
-                    : 'border border-border-custom text-muted-foreground-custom hover:text-foreground-custom hover:border-border-strong bg-transparent'
-                }`}
-              >
-                badges ({skillBadges.length})
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Category Container Cards */}
-        <div className="space-y-6 sm:space-y-8">
+        <div className="space-y-6">
+          {/* Formal Certificates (Full-width hairline rows) */}
           {(filterMode === 'all' || filterMode === 'certificates') && documentCerts.length > 0 && (
             <div className="bryl-card overflow-hidden divide-y divide-border-custom">
-              <div className="px-4 sm:px-6 py-3.5 bg-surface-custom/50 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-2 h-2 rounded-full bg-foreground-custom" />
-                  <h3 className="text-xs sm:text-sm font-mono font-semibold uppercase tracking-wider text-foreground-custom">
-                    Certificates
-                  </h3>
-                </div>
-                <span className="text-[10px] font-mono text-muted-foreground-custom">
-                  {documentCerts.length} Document{documentCerts.length > 1 ? 's' : ''}
+              <div className="px-5 py-3 bg-elevated-custom/40">
+                <span className="text-[11px] font-mono font-semibold uppercase tracking-widest text-muted-foreground-custom">
+                  Certificates
                 </span>
               </div>
 
@@ -128,59 +93,48 @@ export default function Certifications({ certifications = [], extraCerts = [], s
                     }
                   }}
                   aria-label={`Inspect certificate proof for ${cert.title}`}
-                  className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 transition-colors hover:bg-elevated-custom/60 cursor-pointer group focus-visible:outline-none focus-visible:bg-elevated-custom/60"
+                  className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 transition-colors hover:bg-elevated-custom/50 cursor-pointer group focus-visible:outline-none focus-visible:bg-elevated-custom/60"
                 >
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                      <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-md bg-foreground-custom/[0.04] text-muted-foreground-custom border border-border-custom flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-foreground-custom opacity-75" />
-                        <span>CERT // {cert.code}</span>
-                      </span>
-                      <span className="text-xs font-mono font-semibold text-foreground-custom">
-                        {cert.issuer}
-                      </span>
-                      {cert.category && (
-                        <span className="text-[10px] font-mono text-muted-foreground-custom">
-                          · {cert.category}
-                        </span>
-                      )}
+                    <div className="flex items-center gap-2 text-[11px] font-mono text-muted-foreground-custom mb-1">
+                      <span className="text-foreground-custom font-medium">{cert.issuer}</span>
+                      {cert.category && <span>· {cert.category}</span>}
                     </div>
 
-                    <h4 className="text-sm sm:text-base font-semibold text-foreground-custom group-hover:underline leading-snug">
+                    <h3 className="text-sm sm:text-base font-semibold text-foreground-custom group-hover:underline leading-snug">
                       {cert.title}
-                    </h4>
+                    </h3>
 
-                    {cert.description && (
-                      <p className="text-xs text-muted-foreground-custom line-clamp-1 mt-1 font-normal max-w-2xl">
+                    {isPage && cert.description && (
+                      <p className="text-xs text-muted-foreground-custom line-clamp-1 mt-1 max-w-2xl">
                         {cert.description}
                       </p>
                     )}
 
                     {cert.skills && cert.skills.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
-                        {cert.skills.slice(0, 4).map((skill) => (
+                      <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                        {cert.skills.slice(0, 3).map((skill) => (
                           <span key={skill} className="tech-tag text-[9px] py-0.5 px-2">
                             {skill}
                           </span>
                         ))}
-                        {cert.skills.length > 4 && (
-                          <span className="text-[9px] font-mono text-muted-foreground-custom">
-                            +{cert.skills.length - 4}
+                        {cert.skills.length > 3 && (
+                          <span className="text-[9px] font-mono text-subtle-custom">
+                            +{cert.skills.length - 3}
                           </span>
                         )}
                       </div>
                     )}
                   </div>
 
-                  <div className="md:shrink-0 flex items-center justify-between md:flex-col md:items-end md:justify-center gap-1.5 pt-2 md:pt-0 border-t md:border-t-0 border-border-custom/50 text-xs font-mono">
+                  <div className="sm:shrink-0 flex items-center justify-between sm:justify-end gap-3 text-xs font-mono">
                     {cert.issueDate && (
-                      <span className="text-[11px] text-muted-foreground-custom">
-                        Issued {cert.issueDate}
+                      <span className="text-[11px] text-subtle-custom">
+                        {cert.issueDate}
                       </span>
                     )}
-                    <span className="text-xs text-foreground-custom font-medium group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1">
-                      <span>Inspect Proof</span>
-                      <span aria-hidden="true">↗</span>
+                    <span className="text-muted-foreground-custom group-hover:text-foreground-custom group-hover:translate-x-0.5 transition-all" aria-hidden="true">
+                      ↗
                     </span>
                   </div>
                 </div>
@@ -188,94 +142,73 @@ export default function Certifications({ certifications = [], extraCerts = [], s
             </div>
           )}
 
+          {/* Digital Skill Badges (Compact 2-column hairline grid) */}
           {(filterMode === 'all' || filterMode === 'badges') && skillBadges.length > 0 && (
-            <div className="bryl-card overflow-hidden divide-y divide-border-custom">
-              <div className="px-4 sm:px-6 py-3.5 bg-surface-custom/50 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-2 h-2 rounded-full bg-foreground-custom" />
-                  <h3 className="text-xs sm:text-sm font-mono font-semibold uppercase tracking-wider text-foreground-custom">
-                    Badges
-                  </h3>
-                </div>
-                <span className="text-[10px] font-mono text-muted-foreground-custom">
-                  {skillBadges.length} Badge{skillBadges.length > 1 ? 's' : ''}
+            <div className="bryl-card overflow-hidden">
+              <div className="px-5 py-3 bg-elevated-custom/40 border-b border-border-custom">
+                <span className="text-[11px] font-mono font-semibold uppercase tracking-widest text-muted-foreground-custom">
+                  Badges
                 </span>
               </div>
 
-              {skillBadges.map((badge, idx) => (
-                <div
-                  key={badge.id || idx}
-                  onClick={() => {
-                    haptic.openModal();
-                    setSelectedCert(badge);
-                  }}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      haptic.openModal();
-                      setSelectedCert(badge);
-                    }
-                  }}
-                  aria-label={`Inspect badge proof for ${badge.title}`}
-                  className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 transition-colors hover:bg-elevated-custom/60 cursor-pointer group focus-visible:outline-none focus-visible:bg-elevated-custom/60"
-                >
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                      <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-md bg-foreground-custom/[0.04] text-muted-foreground-custom border border-border-custom flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-foreground-custom opacity-75" />
-                        <span>BADGE // {badge.code}</span>
-                      </span>
-                      <span className="text-xs font-mono font-semibold text-foreground-custom">
-                        {badge.issuer}
-                      </span>
-                      {badge.category && (
-                        <span className="text-[10px] font-mono text-muted-foreground-custom">
-                          · {badge.category}
-                        </span>
+              <div className="grid grid-cols-1 md:grid-cols-2 bg-border-custom gap-px">
+                {skillBadges.map((badge, idx) => {
+                  const isLastOdd = skillBadges.length % 2 === 1 && idx === skillBadges.length - 1;
+                  return (
+                    <div
+                      key={badge.id || idx}
+                      onClick={() => {
+                        haptic.openModal();
+                        setSelectedCert(badge);
+                      }}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          haptic.openModal();
+                          setSelectedCert(badge);
+                        }
+                      }}
+                      aria-label={`Inspect badge proof for ${badge.title}`}
+                      className={`p-4 sm:p-5 bg-card-custom hover:bg-elevated-custom/50 transition-colors cursor-pointer group focus-visible:outline-none focus-visible:bg-elevated-custom/60 flex flex-col justify-between gap-3 ${isLastOdd ? 'md:col-span-2' : ''}`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-muted-foreground-custom mb-1">
+                          <span className="text-foreground-custom font-medium truncate">{badge.issuer}</span>
+                          {badge.issueDate && (
+                            <span className="text-[10px] text-subtle-custom shrink-0">{badge.issueDate}</span>
+                          )}
+                        </div>
+
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="text-sm font-semibold text-foreground-custom group-hover:underline leading-snug">
+                            {badge.title}
+                          </h3>
+                          <span className="text-xs font-mono text-muted-foreground-custom group-hover:text-foreground-custom group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" aria-hidden="true">
+                            ↗
+                          </span>
+                        </div>
+                      </div>
+
+                      {badge.skills && badge.skills.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {badge.skills.slice(0, 3).map((skill) => (
+                            <span key={skill} className="tech-tag text-[9px] py-0.5 px-2">
+                              {skill}
+                            </span>
+                          ))}
+                          {badge.skills.length > 3 && (
+                            <span className="text-[9px] font-mono text-subtle-custom">
+                              +{badge.skills.length - 3}
+                            </span>
+                          )}
+                        </div>
                       )}
                     </div>
-
-                    <h4 className="text-sm sm:text-base font-semibold text-foreground-custom group-hover:underline leading-snug">
-                      {badge.title}
-                    </h4>
-
-                    {badge.description && (
-                      <p className="text-xs text-muted-foreground-custom line-clamp-1 mt-1 font-normal max-w-2xl">
-                        {badge.description}
-                      </p>
-                    )}
-
-                    {badge.skills && badge.skills.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
-                        {badge.skills.slice(0, 4).map((skill) => (
-                          <span key={skill} className="tech-tag text-[9px] py-0.5 px-2">
-                            {skill}
-                          </span>
-                        ))}
-                        {badge.skills.length > 4 && (
-                          <span className="text-[9px] font-mono text-muted-foreground-custom">
-                            +{badge.skills.length - 4}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="md:shrink-0 flex items-center justify-between md:flex-col md:items-end md:justify-center gap-1.5 pt-2 md:pt-0 border-t md:border-t-0 border-border-custom/50 text-xs font-mono">
-                    {badge.issueDate && (
-                      <span className="text-[11px] text-muted-foreground-custom">
-                        Issued {badge.issueDate}
-                      </span>
-                    )}
-                    <span className="text-xs text-foreground-custom font-medium group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1">
-                      <span>Inspect Proof</span>
-                      <span aria-hidden="true">↗</span>
-                    </span>
-                  </div>
-                </div>
-              ))}
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>
