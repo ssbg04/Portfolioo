@@ -46,7 +46,7 @@ const isRootPage = Astro.url.pathname === '/';
 		<link rel="dns-prefetch" href="https://cdn.sanity.io" />
 		<link rel="icon" type="image/png" href="/logo.png" />
 		<link rel="apple-touch-icon" href="/logo.png" />
-		<meta name="theme-color" content="#faf6f0" />
+		<meta name="theme-color" content="#fafafa" />
 
 		<!-- SEO & Structured Data -->
 		<SEO title={title} description={description} image={image} type={type} canonicalURL={canonicalURL} />
@@ -71,10 +71,10 @@ const isRootPage = Astro.url.pathname === '/';
 					var metaThemeColor = targetDoc.querySelector('meta[name="theme-color"]');
 					if (theme === 'dark') {
 						targetDoc.documentElement.classList.add('dark');
-						if (metaThemeColor) metaThemeColor.setAttribute('content', '#0c0c0f');
+						if (metaThemeColor) metaThemeColor.setAttribute('content', '#09090b');
 					} else {
 						targetDoc.documentElement.classList.remove('dark');
-						if (metaThemeColor) metaThemeColor.setAttribute('content', '#ffffff');
+						if (metaThemeColor) metaThemeColor.setAttribute('content', '#fafafa');
 					}
 				}
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import type { GalleryItem } from '../lib/data';
 import haptic from '../lib/haptics';
+import { useBackToClose } from '../lib/hooks';
 
 interface PhotoGalleryProps {
   items: GalleryItem[];
@@ -69,6 +70,13 @@ export default function PhotoGallery({ items }: PhotoGalleryProps) {
   const activeItem = activeModalIndex !== null && activeModalIndex < currentModalItems.length
     ? currentModalItems[activeModalIndex]
     : null;
+
+  useBackToClose(Boolean(activeItem), () => {
+    setActiveModalIndex(null);
+    setScopedAlbum(null);
+    setZoomLevel(1);
+    setPanPosition({ x: 0, y: 0 });
+  }, 'gallery-modal');
 
   // Next and Previous navigation
   const handleNext = () => {

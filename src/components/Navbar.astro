@@ -6,13 +6,17 @@ interface Props {
 
 const { fullName = 'Cris Charles', currentPath = '/' } = Astro.props;
 
-const navItems = [
+const primaryNav = [
   { label: 'Home',           href: '/' },
   { label: 'Projects',       href: '/projects' },
   { label: 'About',          href: '/about' },
   { label: 'Certifications', href: '/certifications' },
   { label: 'Contact',        href: '/contact' },
-  { label: 'Gallery',        href: '/gallery' },
+];
+
+const secondaryNav = [
+  { label: 'Gallery', href: '/gallery', external: false },
+  { label: 'Card',    href: 'https://card.crischarles.com', external: true },
 ];
 
 const isActive = (href: string) => {
@@ -24,7 +28,7 @@ const isActive = (href: string) => {
 ---
 
 {/* ══════════════════════════════════════════════════════ */}
-{/* DESKTOP — bryl-minimal Fixed Left Sidebar (14rem)      */}
+{/* DESKTOP — Fixed Left Sidebar (14rem)                   */}
 {/* ══════════════════════════════════════════════════════ */}
 <aside
   id="desktop-sidebar-nav"
@@ -47,24 +51,24 @@ const isActive = (href: string) => {
   </div>
 
   <nav
-    class="flex-1 min-h-0 overflow-y-auto px-4 py-6 flex flex-col gap-1.5"
+    class="flex-1 min-h-0 overflow-y-auto px-3.5 py-5 flex flex-col gap-1"
     aria-label="Sidebar main links"
   >
-    {navItems.map((item) => {
+    {primaryNav.map((item) => {
       const active = isActive(item.href);
       return (
         <a
           href={item.href}
           data-nav-href={item.href}
           aria-current={active ? 'page' : undefined}
-          class={`nav-link group flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[13px] font-mono transition-colors ${
+          class={`nav-link group flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[13px] font-mono transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-foreground-custom ${
             active
-              ? 'text-foreground-custom font-medium'
-              : 'text-muted-foreground-custom hover:text-foreground-custom'
+              ? 'bg-elevated-custom text-foreground-custom font-medium'
+              : 'text-muted-foreground-custom hover:text-foreground-custom hover:bg-elevated-custom/50'
           }`}
         >
           <span
-            class={`nav-arrow text-xs transition-opacity duration-150 ${
+            class={`nav-arrow text-xs transition-all duration-150 ${
               active ? 'opacity-100 text-foreground-custom' : 'opacity-0 -translate-x-1 group-hover:opacity-40 group-hover:translate-x-0'
             }`}
             aria-hidden="true"
@@ -75,18 +79,83 @@ const isActive = (href: string) => {
         </a>
       );
     })}
+
+    <div class="my-2.5 mx-2 border-t border-border-custom" aria-hidden="true" />
+
+    {secondaryNav.map((item) => {
+      const active = !item.external && isActive(item.href);
+      return (
+        <a
+          href={item.href}
+          data-nav-href={item.external ? undefined : item.href}
+          target={item.external ? '_blank' : undefined}
+          rel={item.external ? 'noopener noreferrer' : undefined}
+          aria-current={active ? 'page' : undefined}
+          class={`nav-link group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[13px] font-mono transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-foreground-custom ${
+            active
+              ? 'bg-elevated-custom text-foreground-custom font-medium'
+              : 'text-muted-foreground-custom hover:text-foreground-custom hover:bg-elevated-custom/50'
+          }`}
+        >
+          <span class="flex items-center gap-2 min-w-0">
+            <span
+              class={`nav-arrow text-xs transition-all duration-150 ${
+                active ? 'opacity-100 text-foreground-custom' : 'opacity-0 -translate-x-1 group-hover:opacity-40 group-hover:translate-x-0'
+              }`}
+              aria-hidden="true"
+            >
+              →
+            </span>
+            <span class="truncate">{item.label}</span>
+          </span>
+          {item.external && (
+            <span class="text-[10px] opacity-60 group-hover:opacity-100 transition-opacity" aria-hidden="true">↗</span>
+          )}
+        </a>
+      );
+    })}
   </nav>
 
-  <div class="shrink-0 px-5 py-5 flex flex-col gap-3 mt-auto border-t border-border-custom">
-    <div class="flex items-center justify-between">
-      <span class="text-[10px] font-mono uppercase tracking-widest text-muted-foreground-custom">Theme</span>
+  <div class="shrink-0 px-4 py-4 flex flex-col gap-3 mt-auto border-t border-border-custom">
+    {/* 3-Way Segmented Theme Control (Icon-only, minimal) */}
+    <div
+      class="grid grid-cols-3 gap-1 p-1 rounded-lg border border-border-custom bg-elevated-custom/50"
+      role="group"
+      aria-label="Theme mode"
+    >
       <button
         type="button"
-        data-theme-toggle
-        aria-label="Switch theme"
-        class="px-2.5 py-1 rounded-md border border-border-custom bg-card-custom hover:border-border-strong text-[11px] font-mono text-foreground-custom transition-colors cursor-pointer"
+        data-theme-set="system"
+        title="System theme"
+        aria-label="System theme"
+        class="h-7 rounded-md flex items-center justify-center text-muted-foreground-custom hover:text-foreground-custom transition-colors cursor-pointer"
       >
-        Auto
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0H3" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        data-theme-set="light"
+        title="Light theme"
+        aria-label="Light theme"
+        class="h-7 rounded-md flex items-center justify-center text-muted-foreground-custom hover:text-foreground-custom transition-colors cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2m10-10h-2M4 12H2m15.364-7.364-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0-1.414-1.414M7.05 7.05 5.636 5.636" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        data-theme-set="dark"
+        title="Dark theme"
+        aria-label="Dark theme"
+        class="h-7 rounded-md flex items-center justify-center text-muted-foreground-custom hover:text-foreground-custom transition-colors cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
       </button>
     </div>
 
@@ -103,33 +172,58 @@ const isActive = (href: string) => {
 </aside>
 
 {/* ══════════════════════════════════════════════════════ */}
-{/* MOBILE — bryl-minimal Sticky Top Header (< 1024px)     */}
+{/* MOBILE — Sticky Top Header (< 1024px)                  */}
 {/* ══════════════════════════════════════════════════════ */}
 <header
   id="mobile-top-header"
   transition:persist="main-navbar-mobile"
-  class="lg:hidden fixed top-0 inset-x-0 z-50 bg-background-custom/90 backdrop-blur-md border-b border-border-custom transition-transform duration-200"
-  style="height: var(--nav-height); transform: translateY(0);"
+  class="lg:hidden fixed top-0 inset-x-0 z-50 bg-background-custom/90 backdrop-blur-md border-b border-border-custom"
+  style="height: var(--nav-height);"
 >
   <div class="px-5 h-full flex items-center justify-between gap-3">
     <a
       href="/"
-      class="font-mono text-sm font-medium tracking-tight text-foreground-custom"
+      class="font-mono text-sm font-medium tracking-tight text-foreground-custom truncate"
     >
       {fullName}
     </a>
 
-    <button
-      id="mobile-menu-toggle"
-      type="button"
-      class="flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border-custom bg-background-custom text-[11px] font-mono uppercase tracking-wider text-foreground-custom active:opacity-70 cursor-pointer"
-      aria-label="Open menu"
-      aria-expanded="false"
-    >
-      <span id="mobile-menu-label">Menu</span>
-      <span id="mobile-menu-icon" class="text-xs" aria-hidden="true">☰</span>
-    </button>
+    <div class="flex items-center gap-2 shrink-0">
+      <button
+        type="button"
+        data-theme-cycle
+        aria-label="Switch theme"
+        class="w-8 h-8 rounded-md border border-border-custom bg-background-custom text-foreground-custom flex items-center justify-center active:opacity-70 cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2m10-10h-2M4 12H2m15.364-7.364-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0-1.414-1.414M7.05 7.05 5.636 5.636" />
+        </svg>
+        <svg class="w-3.5 h-3.5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+      </button>
+
+      <button
+        id="mobile-menu-toggle"
+        type="button"
+        class="h-8 flex items-center gap-1.5 px-2.5 rounded-md border border-border-custom bg-background-custom text-[11px] font-mono uppercase tracking-wider text-foreground-custom active:opacity-70 cursor-pointer"
+        aria-label="Open menu"
+        aria-expanded="false"
+      >
+        <span id="mobile-menu-label">Menu</span>
+        <span id="mobile-menu-icon" class="text-xs" aria-hidden="true">☰</span>
+      </button>
+    </div>
   </div>
+
+  {/* 1px Scroll Progress Hairline */}
+  <div
+    id="nav-scroll-progress"
+    class="absolute bottom-0 left-0 h-[1.5px] bg-foreground-custom/70 pointer-events-none origin-left"
+    style="width: 100%; transform: scaleX(0);"
+    aria-hidden="true"
+  />
 </header>
 
 {/* ══════════════════════════════════════════════════════ */}
@@ -138,14 +232,15 @@ const isActive = (href: string) => {
 <div
   id="mobile-nav-drawer"
   transition:persist="main-navbar-drawer"
-  class="hidden lg:hidden fixed inset-x-0 bottom-0 z-40 flex-col justify-between bg-background-custom/98 backdrop-blur-xl border-t border-border-custom select-none"
+  class="lg:hidden fixed inset-x-0 bottom-0 z-40 flex flex-col justify-between bg-background-custom/98 backdrop-blur-xl border-t border-border-custom select-none transition-all duration-200 opacity-0 pointer-events-none -translate-y-2"
   style="top: var(--nav-height); height: calc(100dvh - var(--nav-height));"
+  aria-hidden="true"
 >
   <nav
-    class="flex-1 overflow-y-auto px-6 py-8 flex flex-col gap-3"
+    class="flex-1 overflow-y-auto px-6 py-7 flex flex-col gap-1.5"
     aria-label="Mobile navigation links"
   >
-    {navItems.map((item) => {
+    {primaryNav.map((item) => {
       const active = isActive(item.href);
       return (
         <a
@@ -153,9 +248,9 @@ const isActive = (href: string) => {
           data-nav-href={item.href}
           data-mobile-nav-link
           aria-current={active ? 'page' : undefined}
-          class={`nav-link flex items-center gap-3 py-2.5 text-base font-mono transition-colors ${
+          class={`nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-base font-mono transition-colors ${
             active
-              ? 'text-foreground-custom font-semibold'
+              ? 'bg-elevated-custom text-foreground-custom font-semibold'
               : 'text-muted-foreground-custom hover:text-foreground-custom font-normal'
           }`}
         >
@@ -164,18 +259,71 @@ const isActive = (href: string) => {
         </a>
       );
     })}
+
+    <div class="my-2 border-t border-border-custom" aria-hidden="true" />
+
+    {secondaryNav.map((item) => {
+      const active = !item.external && isActive(item.href);
+      return (
+        <a
+          href={item.href}
+          data-nav-href={item.external ? undefined : item.href}
+          data-mobile-nav-link
+          target={item.external ? '_blank' : undefined}
+          rel={item.external ? 'noopener noreferrer' : undefined}
+          aria-current={active ? 'page' : undefined}
+          class={`nav-link flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-base font-mono transition-colors ${
+            active
+              ? 'bg-elevated-custom text-foreground-custom font-semibold'
+              : 'text-muted-foreground-custom hover:text-foreground-custom font-normal'
+          }`}
+        >
+          <span class="flex items-center gap-3">
+            <span class={`nav-arrow text-sm ${active ? 'opacity-100 text-foreground-custom' : 'opacity-0'}`}>→</span>
+            <span>{item.label}</span>
+          </span>
+          {item.external && <span class="text-xs opacity-60" aria-hidden="true">↗</span>}
+        </a>
+      );
+    })}
   </nav>
 
-  <div class="px-6 py-6 border-t border-border-custom flex flex-col gap-4 bg-background-custom">
-    <div class="flex items-center justify-between">
-      <span class="text-[10px] font-mono uppercase tracking-widest text-muted-foreground-custom">Theme</span>
+  <div class="px-6 py-5 border-t border-border-custom flex flex-col gap-3.5 bg-background-custom">
+    <div
+      class="grid grid-cols-3 gap-1 p-1 rounded-lg border border-border-custom bg-elevated-custom/50"
+      role="group"
+      aria-label="Theme mode"
+    >
       <button
         type="button"
-        data-theme-toggle
-        aria-label="Switch theme"
-        class="px-2.5 py-1 rounded-md border border-border-custom bg-card-custom hover:border-border-strong text-[11px] font-mono text-foreground-custom transition-colors cursor-pointer"
+        data-theme-set="system"
+        aria-label="System theme"
+        class="h-8 rounded-md flex items-center justify-center text-muted-foreground-custom hover:text-foreground-custom transition-colors cursor-pointer"
       >
-        Auto
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0H3" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        data-theme-set="light"
+        aria-label="Light theme"
+        class="h-8 rounded-md flex items-center justify-center text-muted-foreground-custom hover:text-foreground-custom transition-colors cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2m10-10h-2M4 12H2m15.364-7.364-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0-1.414-1.414M7.05 7.05 5.636 5.636" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        data-theme-set="dark"
+        aria-label="Dark theme"
+        class="h-8 rounded-md flex items-center justify-center text-muted-foreground-custom hover:text-foreground-custom transition-colors cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
       </button>
     </div>
 
@@ -187,7 +335,7 @@ const isActive = (href: string) => {
         class="bryl-btn-secondary justify-center text-center text-xs"
       >
         <span>Resume</span>
-        <span class="text-[10px]">↗</span>
+        <span class="text-[10px]" aria-hidden="true">↗</span>
       </a>
       <a
         href="/contact"
@@ -207,8 +355,7 @@ const isActive = (href: string) => {
     window.__brylNavInit = true;
 
     var drawerOpen = false;
-    var justClosed = false;
-    var closeTimer = null;
+    var drawerHistoryPushed = false;
 
     function getThemeMode() {
       var stored = localStorage.getItem('theme');
@@ -217,10 +364,16 @@ const isActive = (href: string) => {
 
     function updateThemeButtons() {
       var mode = getThemeMode();
-      var label = mode === 'system' ? 'Auto' : mode === 'dark' ? 'Dark' : 'Light';
-      document.querySelectorAll('[data-theme-toggle]').forEach(function(btn) {
-        btn.textContent = label;
-        btn.setAttribute('aria-label', 'Switch theme (current: ' + label + ')');
+      document.querySelectorAll('[data-theme-set]').forEach(function(btn) {
+        var active = btn.getAttribute('data-theme-set') === mode;
+        btn.setAttribute('aria-pressed', String(active));
+        if (active) {
+          btn.classList.add('bg-foreground-custom', 'text-background-custom');
+          btn.classList.remove('text-muted-foreground-custom', 'hover:text-foreground-custom');
+        } else {
+          btn.classList.remove('bg-foreground-custom', 'text-background-custom');
+          btn.classList.add('text-muted-foreground-custom', 'hover:text-foreground-custom');
+        }
       });
     }
 
@@ -236,10 +389,10 @@ const isActive = (href: string) => {
         var meta = document.querySelector('meta[name="theme-color"]');
         if (resolved === 'dark') {
           root.classList.add('dark');
-          if (meta) meta.setAttribute('content', '#0c0c0f');
+          if (meta) meta.setAttribute('content', '#09090b');
         } else {
           root.classList.remove('dark');
-          if (meta) meta.setAttribute('content', '#ffffff');
+          if (meta) meta.setAttribute('content', '#fafafa');
         }
         void root.offsetHeight;
         requestAnimationFrame(function() {
@@ -258,17 +411,21 @@ const isActive = (href: string) => {
       }
     }
 
-    function setDrawer(open) {
+    function setDrawer(open, fromPopOrNav) {
+      var wasOpen = drawerOpen;
       drawerOpen = open;
       var drawer = document.getElementById('mobile-nav-drawer');
       var toggle = document.getElementById('mobile-menu-toggle');
       var label = document.getElementById('mobile-menu-label');
       var icon = document.getElementById('mobile-menu-icon');
-      var header = document.getElementById('mobile-top-header');
 
       if (drawer) {
-        drawer.classList.toggle('hidden', !open);
-        drawer.classList.toggle('flex', open);
+        drawer.setAttribute('aria-hidden', String(!open));
+        drawer.classList.toggle('opacity-0', !open);
+        drawer.classList.toggle('pointer-events-none', !open);
+        drawer.classList.toggle('-translate-y-2', !open);
+        drawer.classList.toggle('opacity-100', open);
+        drawer.classList.toggle('translate-y-0', open);
       }
       if (toggle) {
         toggle.setAttribute('aria-expanded', String(open));
@@ -276,17 +433,18 @@ const isActive = (href: string) => {
       }
       if (label) label.textContent = open ? 'Close' : 'Menu';
       if (icon) icon.textContent = open ? '✕' : '☰';
-      if (header && open) header.style.transform = 'translateY(0)';
+      document.body.style.overflow = open ? 'hidden' : '';
 
-      if (open) {
-        justClosed = false;
-        clearTimeout(closeTimer);
-        document.body.style.overflow = 'hidden';
-      } else {
-        document.body.style.overflow = '';
-        justClosed = true;
-        clearTimeout(closeTimer);
-        closeTimer = setTimeout(function() { justClosed = false; }, 500);
+      if (open && !wasOpen && window.history.state?.__modalKey !== 'nav-drawer') {
+        window.history.pushState(Object.assign({}, window.history.state || {}, { __modalKey: 'nav-drawer' }), '');
+        drawerHistoryPushed = true;
+      } else if (!open && wasOpen) {
+        if (!fromPopOrNav && drawerHistoryPushed && window.history.state?.__modalKey === 'nav-drawer') {
+          drawerHistoryPushed = false;
+          window.history.back();
+        } else {
+          drawerHistoryPushed = false;
+        }
       }
     }
 
@@ -298,12 +456,13 @@ const isActive = (href: string) => {
         var isMobile = a.hasAttribute('data-mobile-nav-link');
         if (active) {
           a.setAttribute('aria-current', 'page');
-          a.classList.add('text-foreground-custom', isMobile ? 'font-semibold' : 'font-medium');
-          a.classList.remove('text-muted-foreground-custom', 'hover:text-foreground-custom', 'font-normal');
+          a.classList.add('bg-elevated-custom', 'text-foreground-custom', isMobile ? 'font-semibold' : 'font-medium');
+          a.classList.remove('text-muted-foreground-custom', 'hover:text-foreground-custom', 'hover:bg-elevated-custom/50', 'font-normal');
         } else {
           a.removeAttribute('aria-current');
-          a.classList.remove('text-foreground-custom', 'font-semibold', 'font-medium');
+          a.classList.remove('bg-elevated-custom', 'text-foreground-custom', 'font-semibold', 'font-medium');
           a.classList.add('text-muted-foreground-custom', 'hover:text-foreground-custom');
+          if (!isMobile) a.classList.add('hover:bg-elevated-custom/50');
           if (isMobile) a.classList.add('font-normal');
         }
         var arrow = a.querySelector('.nav-arrow');
@@ -324,11 +483,16 @@ const isActive = (href: string) => {
       var target = e.target;
       if (!(target instanceof Element)) return;
 
-      var themeBtn = target.closest('[data-theme-toggle]');
-      if (themeBtn) {
-        var order = ['system', 'light', 'dark'];
-        var next = order[(order.indexOf(getThemeMode()) + 1) % order.length];
-        applyThemeMode(next);
+      var setBtn = target.closest('[data-theme-set]');
+      if (setBtn) {
+        var mode = setBtn.getAttribute('data-theme-set');
+        if (mode) applyThemeMode(mode);
+        return;
+      }
+
+      if (target.closest('[data-theme-cycle]')) {
+        var isDark = document.documentElement.classList.contains('dark');
+        applyThemeMode(isDark ? 'light' : 'dark');
         return;
       }
 
@@ -338,28 +502,27 @@ const isActive = (href: string) => {
       }
 
       if (target.closest('[data-mobile-nav-link]')) {
+        setDrawer(false, true);
+      }
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && drawerOpen) {
         setDrawer(false);
       }
     });
 
-    var lastY = window.scrollY;
     var ticking = false;
     window.addEventListener('scroll', function() {
       if (window.innerWidth >= 1024) return;
       if (!ticking) {
         requestAnimationFrame(function() {
-          var header = document.getElementById('mobile-top-header');
-          var currentY = window.scrollY;
-          if (header) {
-            if (currentY <= 20 || drawerOpen || justClosed) {
-              header.style.transform = 'translateY(0)';
-            } else if (currentY - lastY > 8 && currentY > 60) {
-              header.style.transform = 'translateY(-100%)';
-            } else if (currentY - lastY < -8) {
-              header.style.transform = 'translateY(0)';
-            }
+          var bar = document.getElementById('nav-scroll-progress');
+          if (bar) {
+            var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+            var pct = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+            bar.style.transform = 'scaleX(' + pct.toFixed(4) + ')';
           }
-          lastY = currentY;
           ticking = false;
         });
         ticking = true;
@@ -373,16 +536,23 @@ const isActive = (href: string) => {
     }, { passive: true });
 
     var onRoute = function() {
-      setDrawer(false);
-      var header = document.getElementById('mobile-top-header');
-      if (header) header.style.transform = 'translateY(0)';
+      setDrawer(false, true);
+      var bar = document.getElementById('nav-scroll-progress');
+      if (bar) bar.style.transform = 'scaleX(0)';
       updateActiveLinks();
       updateThemeButtons();
     };
 
+    window.addEventListener('popstate', function() {
+      if (drawerOpen && window.history.state?.__modalKey !== 'nav-drawer') {
+        setDrawer(false, true);
+        return;
+      }
+      onRoute();
+    });
+
     document.addEventListener('astro:page-load', onRoute);
     document.addEventListener('astro:after-swap', onRoute);
-    window.addEventListener('popstate', onRoute);
     window.addEventListener('theme-change', updateThemeButtons);
 
     updateThemeButtons();

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import type { Certification } from '../lib/data';
 import { isDocumentCertificate } from '../lib/cert-utils';
 import haptic from '../lib/haptics';
+import { useBackToClose } from '../lib/hooks';
 
 interface CertificationModalProps {
   cert: Certification;
@@ -11,6 +12,9 @@ interface CertificationModalProps {
 
 export default function CertificationModal({ cert, onClose }: CertificationModalProps) {
   const [isZoomOpen, setIsZoomOpen] = useState(false);
+
+  useBackToClose(true, onClose, 'cert-detail');
+  useBackToClose(isZoomOpen, () => setIsZoomOpen(false), 'cert-zoom');
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);

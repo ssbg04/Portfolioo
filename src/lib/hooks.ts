@@ -1,4 +1,37 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+
+export function useBackToClose(isOpen: boolean, onClose: () => void, key: string) {
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (!isOpen || typeof window === 'undefined') return;
+
+    let pushed = false;
+    let closedByPop = false;
+
+    if (window.history.state?.__modalKey !== key) {
+      window.history.pushState({ ...(window.history.state || {}), __modalKey: key }, '');
+      pushed = true;
+    }
+
+    const handlePopState = () => {
+      if (pushed && window.history.state?.__modalKey !== key) {
+        pushed = false;
+        closedByPop = true;
+        onCloseRef.current();
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      if (pushed && !closedByPop && window.history.state?.__modalKey === key) {
+        window.history.back();
+      }
+    };
+  }, [isOpen, key]);
+}
 
 export function useIsMobile(breakpoint = 768) {
   const [isMobile, setIsMobile] = useState(false);

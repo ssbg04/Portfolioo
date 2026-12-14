@@ -280,7 +280,7 @@ const getIconSvg = (platform: string) => {
         try { localStorage.setItem('theme', next); } catch (e) {}
         document.documentElement.classList.toggle('dark', resolved === 'dark');
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', resolved === 'dark' ? '#0c0c0f' : '#ffffff');
+        if (meta) meta.setAttribute('content', resolved === 'dark' ? '#09090b' : '#fafafa');
         window.dispatchEvent(new CustomEvent('theme-change', { detail: { theme: resolved } }));
         syncLabel();
       }

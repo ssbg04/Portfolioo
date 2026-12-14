@@ -21,12 +21,8 @@ export default function PortfolioAssistantFAB() {
           onClick={handleToggle}
           aria-label={isOpen ? 'Close Portfolio Assistant' : 'Open Portfolio Assistant'}
           aria-expanded={isOpen}
-          className="relative group p-3 sm:px-4 sm:py-3 rounded-full bg-foreground-custom text-background-custom shadow-lg hover:opacity-90 active:scale-95 transition-all flex items-center gap-2 cursor-pointer border border-border-custom font-medium"
+          className="relative group p-3 sm:px-4 sm:py-2.5 rounded-full bg-foreground-custom text-background-custom shadow-lg hover:opacity-90 active:scale-95 transition-all flex items-center gap-2 cursor-pointer border border-border-custom font-medium"
         >
-          {!isOpen && (
-            <span className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-emerald-400 rounded-full border-2 border-background-custom animate-pulse" />
-          )}
-
           {isOpen ? (
             <svg className="w-4 h-4 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />

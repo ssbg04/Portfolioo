@@ -10,15 +10,6 @@ import {
   getTestimonials 
 } from '../../lib/data';
 
-interface ClientGeo {
-  ip: string;
-  city?: string;
-  region?: string;
-  country?: string;
-  isp?: string;
-  flag?: string;
-}
-
 function isAiPrompt(rawQuery: string): boolean {
   const q = rawQuery.toLowerCase().trim();
 
@@ -72,64 +63,6 @@ function isAiPrompt(rawQuery: string): boolean {
   }
 
   return false;
-}
-
-async function getClientGeo(request: Request): Promise<ClientGeo> {
-  const forwarded = request.headers.get('x-forwarded-for');
-  const realIp = request.headers.get('x-real-ip');
-  const cfIp = request.headers.get('cf-connecting-ip');
-  let ip = (forwarded?.split(',')[0] || realIp || cfIp || '').trim();
-
-  // Vercel deployment geolocation headers
-  const vercelCity = request.headers.get('x-vercel-ip-city');
-  const vercelRegion = request.headers.get('x-vercel-ip-country-region');
-  const vercelCountry = request.headers.get('x-vercel-ip-country');
-
-  const isLocal = !ip || ip === '127.0.0.1' || ip === '::1' || ip.startsWith('192.168.') || ip.startsWith('10.') || ip.startsWith('172.16.');
-
-  // If on Vercel and we have IP and city
-  if (!isLocal && vercelCity && vercelCountry) {
-    return {
-      ip,
-      city: decodeURIComponent(vercelCity),
-      region: vercelRegion ? decodeURIComponent(vercelRegion) : undefined,
-      country: vercelCountry,
-      isp: 'Vercel Edge Network'
-    };
-  }
-
-  // High-speed public geo lookup (reliable across local dev, preview, and server)
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 2000);
-    const url = isLocal ? 'https://ipwho.is/' : `https://ipwho.is/${ip}`;
-    const res = await fetch(url, { signal: controller.signal });
-    clearTimeout(timeout);
-
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.success) {
-        return {
-          ip: data.ip || ip || 'Unknown IP',
-          city: data.city,
-          region: data.region,
-          country: data.country,
-          isp: data.connection?.isp || data.connection?.org,
-          flag: data.flag?.emoji
-        };
-      }
-    }
-  } catch {
-    // Fall back below if network call fails
-  }
-
-  return {
-    ip: ip || '127.0.0.1',
-    city: vercelCity ? decodeURIComponent(vercelCity) : (isLocal ? 'Localhost' : 'Unknown City'),
-    region: vercelRegion ? decodeURIComponent(vercelRegion) : undefined,
-    country: vercelCountry || (isLocal ? 'Development Network' : 'Earth'),
-    isp: isLocal ? 'Local Machine' : 'Detected ISP'
-  };
 }
 
 interface RateLimitEntry {
@@ -235,24 +168,12 @@ export const POST: APIRoute = async ({ request }) => {
 
     const query = message.trim().toLowerCase();
 
-    // Check if the user is trying to prompt like an AI chatbot
+    // Check if the user is trying to prompt like a general-purpose AI chatbot
     if (isAiPrompt(query)) {
-      const geo = await getClientGeo(request);
-      const locationParts = [geo.city, geo.region, geo.country].filter(Boolean);
-      const locationStr = locationParts.length > 0 ? locationParts.join(', ') : 'Unknown Location';
-
-      const aiTrollReply = 
-        `Whoa there, detective!\n\n` +
-        `I caught you trying to prompt me like an AI or ChatGPT!\n\n` +
-        `Just a reminder: I am a lightweight keyword assistant for Cris's portfolio, not an AI chatbot.\n\n` +
-        `Detected Origin:\n` +
-        `• IP: ${geo.ip}\n` +
-        `• Location: ${locationStr}\n` +
-        `• Network: ${geo.isp || 'Identified Provider'}\n\n` +
-        `No GPU servers were harmed! Feel free to ask about Cris's projects, skills, experience, or contact info instead.`;
-
       return new Response(
-        JSON.stringify({ text: aiTrollReply }),
+        JSON.stringify({
+          text: "I'm a lightweight keyword assistant for Cris's portfolio, not a general AI chatbot.\n\nTry asking about **projects**, **skills**, **experience**, **education**, **certifications**, **resume**, or **contact**."
+        }),
         { status: 200, headers: { 'Content-Type': 'application/json' } }
       );
     }

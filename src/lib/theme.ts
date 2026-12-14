@@ -29,10 +29,10 @@ export function switchTheme(nextTheme: ResolvedTheme): ResolvedTheme {
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');
     if (nextTheme === 'dark') {
       root.classList.add('dark');
-      metaThemeColor?.setAttribute('content', '#0c0c0f');
+      metaThemeColor?.setAttribute('content', '#09090b');
     } else {
       root.classList.remove('dark');
-      metaThemeColor?.setAttribute('content', '#ffffff');
+      metaThemeColor?.setAttribute('content', '#fafafa');
     }
 
     // 4. Force synchronous style recalculation while transitions are disabled

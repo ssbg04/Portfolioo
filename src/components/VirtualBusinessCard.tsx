@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import type { SiteSettings } from '../lib/data';
 import haptic from '../lib/haptics';
+import { useBackToClose } from '../lib/hooks';
 
 interface VirtualBusinessCardProps {
   settings: SiteSettings;
@@ -18,6 +19,8 @@ export default function VirtualBusinessCard({ settings, avatarSrc }: VirtualBusi
   const qrPhAccounts = settings.qrPhAccounts || [];
   const hasQrPh = settings.qrPhEnabled !== false && qrPhAccounts.length > 0;
   const activeQr = qrPhAccounts[activeQrIdx] || qrPhAccounts[0];
+
+  useBackToClose(qrPhOpen, () => setQrPhOpen(false), 'qrph-modal');
 
   useEffect(() => {
     if (!qrPhOpen) return;

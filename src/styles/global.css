@@ -26,26 +26,26 @@
     --nav-height: 56px;
 
     /* ─── bryl-minimal Palette (Light Theme) ─── */
-    --bg-color:          #ffffff;
+    --bg-color:          #fafafa; /* Soft Paper Canvas */
     --bg-surface:        #ffffff;
-    --bg-elevated:       #fafafa; /* Gray 50 */
-    --bg-subtle:         #f5f5f5; /* Gray 100 */
+    --bg-elevated:       #f4f4f5; /* Zinc 100 */
+    --bg-subtle:         #ededef;
 
     --fg-color:          #0a0a0a; /* True Black Ink */
-    --muted-fg-color:    #737373; /* Gray 500 */
-    --subtle-fg-color:   #a3a3a3; /* Gray 400 */
+    --muted-fg-color:    #6b6b70;
+    --subtle-fg-color:   #9a9aa0;
 
-    --border-color:      #e9e9e9; /* Gray 200 hairline */
-    --border-strong:     #d4d4d4; /* Gray 300 */
-    --border-hover-color:#a3a3a3; /* Gray 400 */
+    --border-color:      #e6e6e8; /* Crisp hairline */
+    --border-strong:     #d1d1d6;
+    --border-hover-color:#9a9aa0;
 
     /* Monochrome Emphasis: No accent colors — inversion is king */
     --primary-color:     #0a0a0a;
     --primary-fg-color:  #ffffff;
-    --secondary-color:   #737373;
+    --secondary-color:   #6b6b70;
     --muted-color:       rgba(10, 10, 10, 0.04);
 
-    --nav-bg:            rgba(255, 255, 255, 0.92);
+    --nav-bg:            rgba(250, 250, 250, 0.92);
     --card-bg:           #ffffff;
 
     /* ─── Low-Alpha Ground-Contact Shadows ─── */
@@ -63,9 +63,9 @@
     --radius-xs:         6px;
     --bento-gap:         1.25rem;
 
-    /* Halftone dot color channels - subtle refined cyan/blue tint */
-    --halftone-color:    59, 130, 246;
-    --halftone-opacity:  0.22;
+    /* Neutral ink halftone dots */
+    --halftone-color:    10, 10, 10;
+    --halftone-opacity:  0.085;
 
     /* Tailwind theme tokens */
     --primary:           0 0% 4%;
@@ -75,26 +75,26 @@
 
   .dark {
     /* ─── bryl-minimal Palette (Dark Theme) ─── */
-    --bg-color:          #0c0c0f; /* Near-black with blue cast */
-    --bg-surface:        #121216;
-    --bg-elevated:       #18181b; /* Gray 50 */
-    --bg-subtle:         #1e1e22; /* Gray 100 */
+    --bg-color:          #09090b; /* Deep Obsidian */
+    --bg-surface:        #111114;
+    --bg-elevated:       #18181c;
+    --bg-subtle:         #202026;
 
     --fg-color:          #f4f4f5; /* Off-white Ink */
-    --muted-fg-color:    #a0a0a8; /* Gray 500 */
-    --subtle-fg-color:   #8a8a92; /* Gray 400 */
+    --muted-fg-color:    #a1a1aa;
+    --subtle-fg-color:   #71717a;
 
-    --border-color:      #2a2a30; /* Gray 200 hairline */
-    --border-strong:     #3a3a42; /* Gray 300 */
-    --border-hover-color:#8a8a92; /* Gray 400 */
+    --border-color:      #24242a; /* Hairline */
+    --border-strong:     #34343d;
+    --border-hover-color:#71717a;
 
     --primary-color:     #f4f4f5;
-    --primary-fg-color:  #0c0c0f;
-    --secondary-color:   #a0a0a8;
+    --primary-fg-color:  #09090b;
+    --secondary-color:   #a1a1aa;
     --muted-color:       rgba(244, 244, 245, 0.05);
 
-    --nav-bg:            rgba(12, 12, 15, 0.92);
-    --card-bg:           #141418;
+    --nav-bg:            rgba(9, 9, 11, 0.92);
+    --card-bg:           #111114;
 
     /* In dark mode, rely primarily on hairline borders */
     --shadow-sm:         0 2px 4px rgba(0, 0, 0, 0.40);
@@ -102,8 +102,8 @@
     --shadow-lg:         0 8px 24px -10px rgba(0, 0, 0, 0.65);
     --shadow-hover:      0 8px 24px -10px rgba(0, 0, 0, 0.60);
 
-    --halftone-color:    96, 165, 250;
-    --halftone-opacity:  0.30;
+    --halftone-color:    244, 244, 245;
+    --halftone-opacity:  0.075;
 
     --primary:           0 0% 96%;
     --background:        240 11% 5%;
