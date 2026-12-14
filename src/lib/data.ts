@@ -118,6 +118,13 @@ export interface SocialLink {
   showInLinksPage?: boolean;
 }
 
+export interface QrPhAccount {
+  provider: string;
+  image: string;
+  accountName?: string;
+  accountNumber?: string;
+}
+
 export interface SiteSettings {
   fullName: string;
   title: string;
@@ -138,6 +145,8 @@ export interface SiteSettings {
   maintenanceMessage?: string;
   seoTitle?: string;
   seoDescription?: string;
+  qrPhEnabled?: boolean;
+  qrPhAccounts?: QrPhAccount[];
 }
 
 // ==========================================
@@ -542,7 +551,30 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       maintenanceTitle: settings.maintenanceTitle || mockSiteSettings.maintenanceTitle,
       maintenanceMessage: settings.maintenanceMessage || mockSiteSettings.maintenanceMessage,
       seoTitle: settings.seoTitle,
-      seoDescription: settings.seoDescription
+      seoDescription: settings.seoDescription,
+      qrPhEnabled: settings.qrPhEnabled ?? true,
+      qrPhAccounts: (() => {
+        const list: QrPhAccount[] = Array.isArray(settings.qrPhAccounts)
+          ? settings.qrPhAccounts
+              .map((acc: any) => ({
+                provider: acc.provider || 'QR Ph',
+                image: acc.image ? urlFor(acc.image, { width: 720, quality: 92 }) : '',
+                accountName: acc.accountName || settings.fullName || mockSiteSettings.fullName,
+                accountNumber: acc.accountNumber || undefined,
+              }))
+              .filter((acc: QrPhAccount) => Boolean(acc.image))
+          : [];
+        // Fallback for legacy single qrPhImage field if populated
+        if (list.length === 0 && settings.qrPhImage) {
+          list.push({
+            provider: settings.qrPhProvider || 'QR Ph · InstaPay',
+            image: urlFor(settings.qrPhImage, { width: 720, quality: 92 }),
+            accountName: settings.qrPhAccountName || settings.fullName || mockSiteSettings.fullName,
+            accountNumber: settings.qrPhAccountNumber || undefined,
+          });
+        }
+        return list;
+      })()
     };
   } catch (error) {
     console.error('Error fetching siteSettings from Sanity:', error);

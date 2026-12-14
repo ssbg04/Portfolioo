@@ -13,6 +13,7 @@ interface Props {
 	preloadImage?: string;
 	type?: 'website' | 'article' | 'profile';
 	canonicalURL?: string;
+	hideAssistant?: boolean;
 }
 
 const { 
@@ -21,7 +22,8 @@ const {
 	image = "/logo.png",
 	preloadImage,
 	type = "website",
-	canonicalURL
+	canonicalURL,
+	hideAssistant = false
 } = Astro.props;
 
 const isRootPage = Astro.url.pathname === '/';
@@ -155,7 +157,9 @@ const isRootPage = Astro.url.pathname === '/';
 			<span id="network-status-text">ONLINE • Live Updates Synced</span>
 		</div>
 
-		<PortfolioAssistantFAB client:idle transition:persist="portfolio-assistant" />
+		{!hideAssistant && (
+			<PortfolioAssistantFAB client:idle transition:persist="portfolio-assistant" />
+		)}
 
 		<!-- Vanilla Scripts for BackToTop and NetworkStatus -->
 		<script is:inline>

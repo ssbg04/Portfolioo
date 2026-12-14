@@ -4,12 +4,13 @@ import { getSiteSettings, getSocialLinks } from '../lib/data';
 import VirtualBusinessCard from '../components/VirtualBusinessCard';
 import ppDay from '../assets/pp-day.webp';
 
-const settings = await getSiteSettings();
-const socialLinks = await getSocialLinks();
+const [settings, socialLinks] = await Promise.all([
+  getSiteSettings(),
+  getSocialLinks(),
+]);
 
 const avatarUrl = settings.heroImage || (ppDay as any).src || ppDay;
 
-// Filter and sort links from Sanity for Links Directory
 const rawLinks = socialLinks.length > 0
   ? socialLinks.filter((l) => l.showInLinksPage !== false && l.url && l.url !== '#')
   : [
@@ -19,7 +20,11 @@ const rawLinks = socialLinks.length > 0
       { platform: 'Facebook', url: 'https://www.facebook.com/kristyarls345/', icon: 'facebook', order: 4 },
       { platform: 'TikTok', url: 'https://www.tiktok.com/@sisibigi', icon: 'tiktok', order: 5 },
     ];
-const links = rawLinks.sort((a, b) => (a.order || 99) - (b.order || 99));
+
+const sortedLinks = [...rawLinks].sort((a, b) => (a.order || 99) - (b.order || 99));
+const casualPlatforms = new Set(['facebook', 'tiktok', 'instagram']);
+const workLinks = sortedLinks.filter((l) => !casualPlatforms.has(l.platform.toLowerCase()));
+const socialOnlyLinks = sortedLinks.filter((l) => casualPlatforms.has(l.platform.toLowerCase()));
 
 const formatDisplayUrl = (url: string) => {
   try {
@@ -55,15 +60,16 @@ const getIconSvg = (platform: string) => {
 ---
 
 <Layout
-  title={`Digital Business Card | ${settings.fullName}`}
-  description={`Official digital business card and verified channels directory for ${settings.fullName}.`}
+  title={`Digital Pass | ${settings.fullName}`}
+  description={`Official digital business card and verified channels for ${settings.fullName}.`}
   canonicalURL="https://card.crischarles.com"
+  hideAssistant={true}
 >
   <style is:global>
     body {
       padding-top: 0 !important;
     }
-    #magnify-content {
+    #page-content {
       padding-top: 0 !important;
       padding-left: 0 !important;
     }
@@ -75,91 +81,16 @@ const getIconSvg = (platform: string) => {
     }
   </style>
 
-  {/* Auto-Detect Theme Script for Business Card Page */}
-  <script is:inline>
-    (function() {
-      function getSystemTheme() {
-        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      }
+  <main class="min-h-screen py-6 sm:py-12 px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center relative">
+    <div class="w-full max-w-5xl flex flex-col gap-6 sm:gap-8 relative z-10 my-auto">
 
-      function applyThemeMode(mode) {
-        var resolved = mode === 'system' ? getSystemTheme() : mode;
-        if (resolved === 'dark') {
-          document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
-        }
-
-        var pillText = document.getElementById('theme-pill-text');
-        var pillIcon = document.getElementById('theme-pill-icon');
-        if (pillText && pillIcon) {
-          if (mode === 'system') {
-            pillIcon.textContent = '◐';
-            pillText.textContent = 'AUTO (' + resolved + ')';
-          } else if (mode === 'dark') {
-            pillIcon.textContent = '☾';
-            pillText.textContent = 'DARK';
-          } else {
-            pillIcon.textContent = '☼';
-            pillText.textContent = 'LIGHT';
-          }
-        }
-      }
-
-      var currentMode = localStorage.getItem('theme') || 'system';
-      applyThemeMode(currentMode);
-
-      try {
-        var mq = window.matchMedia('(prefers-color-scheme: dark)');
-        var changeHandler = function() {
-          var stored = localStorage.getItem('theme');
-          if (!stored || stored === 'system') {
-            applyThemeMode('system');
-          }
-        };
-        if (mq.addEventListener) {
-          mq.addEventListener('change', changeHandler);
-        } else if (mq.addListener) {
-          mq.addListener(changeHandler);
-        }
-      } catch (e) {}
-
-      document.addEventListener('DOMContentLoaded', function() {
-        var btn = document.getElementById('theme-auto-pill');
-        if (btn) {
-          btn.addEventListener('click', function() {
-            var stored = localStorage.getItem('theme') || 'system';
-            var nextMode = 'system';
-            if (stored === 'system') nextMode = 'light';
-            else if (stored === 'light') nextMode = 'dark';
-            else nextMode = 'system';
-
-            localStorage.setItem('theme', nextMode);
-            applyThemeMode(nextMode);
-            window.dispatchEvent(new CustomEvent('theme-change', { detail: { theme: nextMode === 'system' ? getSystemTheme() : nextMode } }));
-          });
-        }
-        applyThemeMode(localStorage.getItem('theme') || 'system');
-      });
-
-      document.addEventListener('astro:page-load', function() {
-        applyThemeMode(localStorage.getItem('theme') || 'system');
-      });
-    })();
-  </script>
-
-  {/* Main Container — Landscape: 2-column (Left Card, Right Links) / Mobile: Top Card, Bottom Links */}
-  <main class="min-h-screen py-8 sm:py-12 px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center relative">
-    
-    <div class="w-full max-w-5xl flex flex-col gap-6 sm:gap-8 relative z-10 bryl-entrance stagger-1 my-auto">
-
-      {/* Top Header Bar: Back to Portfolio & Auto Theme Pill */}
+      {/* Top Bar */}
       <div class="w-full flex items-center justify-between gap-2.5 pb-3 border-b border-border-custom">
         <a
           href="https://crischarles.com"
           class="inline-flex items-center gap-1.5 text-xs font-mono text-muted-foreground-custom hover:text-foreground-custom transition-colors group"
         >
-          <span class="group-hover:-translate-x-1 transition-transform">←</span>
+          <span class="group-hover:-translate-x-0.5 transition-transform">←</span>
           <span>Portfolio</span>
         </a>
 
@@ -167,24 +98,21 @@ const getIconSvg = (platform: string) => {
           <span class="hidden sm:inline-block text-[11px] font-mono text-muted-foreground-custom">
             card.crischarles.com
           </span>
-          {/* Interactive Auto-Detect Theme Pill */}
           <button
-            id="theme-auto-pill"
+            id="card-theme-toggle"
             type="button"
-            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-card-custom hover:bg-elevated-custom text-foreground-custom text-[10px] font-mono font-semibold border border-border-custom transition-all cursor-pointer shadow-xs active:scale-95"
-            title="Auto-detects device theme. Tap to cycle: Auto → Light → Dark"
-            aria-label="Theme Mode Toggle"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-card-custom hover:bg-elevated-custom text-foreground-custom text-[10px] font-mono font-semibold border border-border-custom transition-all cursor-pointer active:scale-95"
+            aria-label="Toggle theme mode"
           >
-            <span id="theme-pill-icon" class="text-[11px]">◐</span>
-            <span id="theme-pill-text" class="tracking-wider uppercase">AUTO</span>
+            <span id="card-theme-label" class="tracking-wider uppercase">Auto</span>
           </button>
         </div>
       </div>
 
-      {/* Main Responsive Grid: Left Card & Right Links in Landscape; Mobile Stacks Top-to-Bottom */}
+      {/* Main Split: Left Titanium Wallet Pass / Right Work + Social Channels */}
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        
-        {/* Left Column (Desktop: Left, Mobile: Top): 3D Real Business Card + Quick Actions */}
+
+        {/* Left: Tactile Titanium Pass + Primary Actions */}
         <div class="lg:col-span-7 flex flex-col items-center w-full">
           <VirtualBusinessCard
             settings={settings}
@@ -193,84 +121,176 @@ const getIconSvg = (platform: string) => {
           />
         </div>
 
-        {/* Right Column (Desktop: Right, Mobile: Below Card): Official Channels from Sanity */}
-        <div class="lg:col-span-5 flex flex-col gap-3.5 w-full">
-          
-          <div class="flex items-center justify-between pb-2 border-b border-border-custom">
-            <div class="section-marker">
-              <span class="section-marker-num">01 —</span>
-              <span class="section-marker-title">official channels</span>
-            </div>
-            <span class="micro-label text-[10px] text-muted-foreground-custom font-mono">
-              {links.length} verified
-            </span>
-          </div>
+        {/* Right: Clear Hierarchy — Work Channels + Resume + Compact Social Strip */}
+        <div class="lg:col-span-5 flex flex-col gap-5 w-full">
 
-          {/* Social Links List */}
-          <nav class="flex flex-col gap-2.5" aria-label="Official Links">
-            {links.map((link) => (
+          {/* Primary Work Channels */}
+          <div class="flex flex-col gap-2.5">
+            <div class="flex items-center justify-between px-0.5">
+              <span class="text-[10px] font-mono uppercase tracking-widest text-muted-foreground-custom">
+                Work &amp; Direct
+              </span>
+              <span class="text-[10px] font-mono text-subtle-custom">
+                {workLinks.length} verified
+              </span>
+            </div>
+
+            <nav
+              class="rounded-2xl border border-border-custom bg-card-custom overflow-hidden divide-y divide-border-custom shadow-xs"
+              aria-label="Work channels"
+            >
+              {workLinks.map((link) => (
+                <a
+                  href={link.url}
+                  target={link.url.startsWith('http') ? '_blank' : undefined}
+                  rel={link.url.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  class="min-h-[56px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-elevated-custom/70 transition-colors group"
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-foreground-custom/[0.05] border border-border-custom flex items-center justify-center text-foreground-custom shrink-0 group-hover:bg-foreground-custom group-hover:text-background-custom transition-colors">
+                      <Fragment set:html={getIconSvg(link.platform)} />
+                    </div>
+                    <div class="flex flex-col min-w-0">
+                      <span class="text-xs sm:text-sm font-medium text-foreground-custom leading-tight">
+                        {link.platform}
+                      </span>
+                      <span class="text-[11px] font-mono text-muted-foreground-custom truncate mt-0.5" title={link.url}>
+                        {formatDisplayUrl(link.url)}
+                      </span>
+                    </div>
+                  </div>
+                  <span class="text-xs font-mono text-muted-foreground-custom group-hover:text-foreground-custom group-hover:translate-x-0.5 transition-all shrink-0" aria-hidden="true">
+                    ↗
+                  </span>
+                </a>
+              ))}
+
+              {/* Portfolio Link */}
               <a
-                href={link.url}
+                href="https://crischarles.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="bryl-card p-3 sm:p-3.5 flex items-center justify-between group cursor-pointer transition-all duration-300 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md"
+                class="min-h-[56px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-elevated-custom/70 transition-colors group"
               >
                 <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-8 h-8 rounded-lg bg-foreground-custom/[0.04] border border-border-custom flex items-center justify-center text-foreground-custom shrink-0 group-hover:bg-foreground-custom group-hover:text-background-custom transition-all duration-200">
-                    <Fragment set:html={getIconSvg(link.platform)} />
+                  <div class="w-9 h-9 rounded-xl bg-foreground-custom/[0.05] border border-border-custom flex items-center justify-center text-foreground-custom shrink-0 group-hover:bg-foreground-custom group-hover:text-background-custom transition-colors">
+                    <Fragment set:html={getIconSvg('web')} />
                   </div>
-
                   <div class="flex flex-col min-w-0">
-                    <span class="text-xs sm:text-sm font-mono font-semibold text-foreground-custom leading-tight group-hover:underline">
-                      {link.platform}
+                    <span class="text-xs sm:text-sm font-medium text-foreground-custom leading-tight">
+                      Full Portfolio
                     </span>
-                    <span class="text-[10px] sm:text-[11px] font-mono text-muted-foreground-custom truncate leading-tight mt-0.5" title={link.url}>
-                      {formatDisplayUrl(link.url)}
+                    <span class="text-[11px] font-mono text-muted-foreground-custom truncate mt-0.5">
+                      crischarles.com
                     </span>
                   </div>
                 </div>
-
-                <span class="text-xs font-mono text-muted-foreground-custom group-hover:text-foreground-custom group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 ml-2">
+                <span class="text-xs font-mono text-muted-foreground-custom group-hover:text-foreground-custom group-hover:translate-x-0.5 transition-all shrink-0" aria-hidden="true">
                   ↗
                 </span>
               </a>
-            ))}
-          </nav>
 
-          {/* Download CV / Resume Button */}
-          {settings.resumeFile && (
-            <a
-              href={settings.resumeFile}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="bryl-card p-3 flex items-center justify-between border-dashed hover:border-solid hover:border-foreground-custom transition-all group mt-1"
-            >
-              <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-foreground-custom text-background-custom flex items-center justify-center font-mono text-xs font-bold shrink-0">
-                  CV
-                </div>
-                <div class="flex flex-col">
-                  <span class="text-xs font-mono font-semibold text-foreground-custom">Download Resume</span>
-                  <span class="text-[10px] font-mono text-muted-foreground-custom">PDF Document</span>
-                </div>
-              </div>
-              <span class="text-xs font-mono text-muted-foreground-custom group-hover:text-foreground-custom group-hover:translate-y-0.5 transition-transform">
-                ↓
+              {/* Resume Download */}
+              {settings.resumeFile && (
+                <a
+                  href={settings.resumeFile}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="min-h-[56px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-elevated-custom/70 transition-colors group"
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-foreground-custom text-background-custom flex items-center justify-center font-mono text-[11px] font-bold shrink-0">
+                      CV
+                    </div>
+                    <div class="flex flex-col min-w-0">
+                      <span class="text-xs sm:text-sm font-medium text-foreground-custom leading-tight">
+                        Download Resume
+                      </span>
+                      <span class="text-[11px] font-mono text-muted-foreground-custom mt-0.5">
+                        PDF Document
+                      </span>
+                    </div>
+                  </div>
+                  <span class="text-xs font-mono text-muted-foreground-custom group-hover:text-foreground-custom group-hover:translate-y-0.5 transition-all shrink-0" aria-hidden="true">
+                    ↓
+                  </span>
+                </a>
+              )}
+            </nav>
+          </div>
+
+          {/* Secondary Compact Social Strip */}
+          {socialOnlyLinks.length > 0 && (
+            <div class="flex flex-col gap-2">
+              <span class="text-[10px] font-mono uppercase tracking-widest text-subtle-custom px-0.5">
+                Social
               </span>
-            </a>
+              <div class="grid grid-cols-2 gap-2.5">
+                {socialOnlyLinks.map((link) => (
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="min-h-[44px] px-3.5 py-2 rounded-xl border border-border-custom bg-card-custom hover:border-border-strong hover:bg-elevated-custom/50 flex items-center justify-between gap-2 text-muted-foreground-custom hover:text-foreground-custom transition-all group"
+                  >
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="shrink-0">
+                        <Fragment set:html={getIconSvg(link.platform)} />
+                      </span>
+                      <span class="text-xs font-mono truncate">{link.platform}</span>
+                    </div>
+                    <span class="text-[10px] font-mono opacity-60 group-hover:opacity-100" aria-hidden="true">↗</span>
+                  </a>
+                ))}
+              </div>
+            </div>
           )}
 
         </div>
-
       </div>
 
-      {/* Minimal Footer Stamp */}
+      {/* Footer Stamp */}
       <footer class="text-center pt-4 pb-2 border-t border-border-custom mt-2">
-        <p class="micro-label text-[10px] text-muted-foreground-custom uppercase tracking-widest">
+        <p class="text-[10px] font-mono text-subtle-custom uppercase tracking-widest">
           &copy; {new Date().getFullYear()} {settings.fullName} · card.crischarles.com
         </p>
       </footer>
 
     </div>
   </main>
+
+  <script is:inline>
+    (function() {
+      function getMode() {
+        var s = localStorage.getItem('theme');
+        return (s === 'light' || s === 'dark') ? s : 'system';
+      }
+      function syncLabel() {
+        var el = document.getElementById('card-theme-label');
+        if (!el) return;
+        var m = getMode();
+        el.textContent = m === 'system' ? 'Auto' : m === 'dark' ? 'Dark' : 'Light';
+      }
+      function cycle() {
+        var order = ['system', 'light', 'dark'];
+        var next = order[(order.indexOf(getMode()) + 1) % order.length];
+        var resolved = next === 'system'
+          ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+          : next;
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        document.documentElement.classList.toggle('dark', resolved === 'dark');
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', resolved === 'dark' ? '#0c0c0f' : '#ffffff');
+        window.dispatchEvent(new CustomEvent('theme-change', { detail: { theme: resolved } }));
+        syncLabel();
+      }
+      document.addEventListener('click', function(e) {
+        if (e.target instanceof Element && e.target.closest('#card-theme-toggle')) {
+          cycle();
+        }
+      });
+      document.addEventListener('astro:page-load', syncLabel);
+      syncLabel();
+    })();
+  </script>
 </Layout>
